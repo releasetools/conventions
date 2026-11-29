@@ -21,6 +21,7 @@ One line per convention. Each name links to its full entry.
 | [`traceable-tag`](conventions/traceable-tag.md)                   | Every version tag names the commit its release was cut from, or a built commit whose `Source-Commit` trailer does.                | draft  |
 | [`immutable-tag`](conventions/immutable-tag.md)                   | An exact version tag names one commit for good; a broken release is superseded by the next version, never re-tagged.              | draft  |
 | [`tag-version-to-release`](conventions/tag-version-to-release.md) | A maintainer pushes the signed version tag on the release commit, and no workflow creates or moves it.                            | draft  |
+| [`declared-release-tags`](conventions/declared-release-tags.md)   | Release tools use declared tag names and tag only after the event the repository's tagging policy authorizes.                     | draft  |
 
 Statuses: `draft` (proposed, not yet enforced by any tool), `active` (the maintainer's judgement that it is settled
 enough to rely on), `deprecated` (kept for existing adopters; the entry names its successor).
