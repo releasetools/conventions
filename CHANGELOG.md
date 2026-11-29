@@ -2,6 +2,14 @@
 
 Dated entries, newest first.
 
+## 2026-11-29
+
+- Repositories declaring several projects can name their release tags with project templates. Version comparisons and
+  release baselines stay within each project's tag namespace; a single project uses `v<version>`.
+- `declared-release-tags` separates tag names from `release.tagging`: `after-merge`, `manual`, or `workflow`. Manual
+  tagging is the default. FORMAT defines exact commit selection, signed publication, and historical audits; the README
+  lists the publication cases and other release flows.
+
 ## 2026-11-22
 
 - `tag-version-to-release` no longer says a ruleset refuses an unsigned version tag. A ruleset's "Require signed

@@ -88,17 +88,19 @@ a mistake and never a judgement.
 
 1. A version MUST be a [semantic version](https://semver.org/spec/v2.0.0.html), and MUST be compared by that
    specification's rules, so a pre-release precedes the release it names and build metadata is ignored.
-2. A version MUST NOT carry a leading `v`. A tag MUST carry one.
+2. A version MUST NOT carry a leading `v`. The version component of a tag MUST carry one.
 3. The version a project's manifest declares, the version its changelog's newest section names, and the version its tag
    names MUST be the same.
-4. A tag naming a release is `v<version>`, and carries no other prefix. A repository whose projects version
-   independently has no shape of its own: it tags what it releases as one thing, or it tags nothing and its projects are
-   released by what reads their manifests.
+4. A repository declaring one project MUST name its exact release tags `v<version>`. A repository declaring more than
+   one project MAY prefix that shape through the project's `tag` template in [Tag templates](#tag-templates). Several
+   manifests in one project do not make it several projects. A tool MUST NOT infer a prefix from the repository name, an
+   existing tag, or a pull request title.
 5. An exact version tag MUST NOT be moved once published, unless the repository excepts
    [`immutable-tag`](conventions/immutable-tag.md). One that does MAY move a tag to publish the same version again, and
    a tool moving one MUST report the commit it named before.
-6. A floating major tag, `v<major>`, MAY be moved, and MUST point at the newest release on that major line. A backport
-   MUST NOT move it backwards.
+6. A floating major tag, `v<major>` with the project's prefix when it has one, MAY be moved, and MUST point at the
+   newest release of that project on that major line. A backport MUST NOT move it backwards. Creating an exact version
+   tag MUST NOT imply creating or moving a floating major tag.
 7. A published release is not withdrawn. A release found to be wrong is superseded by another, and the superseding
    version's section says so.
 8. A release's **release commit** is the commit on the release branch it was cut from, whose manifests and changelog
@@ -125,9 +127,10 @@ A registry's mutable tags, such as npm's dist-tags, point at immutable versions.
 
 A tool deciding whether a version was incremented enough:
 
-1. The **baseline** is the newest exact version tag whose release commit, found as "Versions and tags" says, the commit
-   being judged contains. A floating major names no release. A tag whose release commit is on a branch this commit does
-   not descend from is another line's release and MUST NOT be the baseline.
+1. The **baseline** is the newest exact version tag for the project whose release commit, found as "Versions and tags"
+   says, the commit being judged contains. A tool MUST match the project's declared tag template before comparing
+   versions. Another project's tag, a floating major, and a tag whose release commit is not an ancestor MUST NOT be the
+   baseline. A repository declaring one project uses `v<version>` when no template is given.
 2. The **required increment** is the largest that the types in the range imply, by the table above.
 3. The version being judged MUST be greater than or equal to the baseline incremented by the required increment,
    compared by semantic version rules.
@@ -247,6 +250,7 @@ release:
   checks: tests.yml
   publish: publish.yml
   trigger: tag
+  tagging: manual
   registry: https://registry.example/<name>/{version}
 ```
 
@@ -262,10 +266,12 @@ release:
     only one a branch requiring both signed commits and linear history accepts.
 22. A tool MUST NOT publish a release, by pushing its tag or by dispatching `publish`, before `checks` has passed on its
     release commit.
-23. The shape of the tag is the one in "Versions and tags", which this section does not redeclare.
+23. [Tag templates](#tag-templates) supplies the tag's name. [Release tagging](#release-tagging) says when a release
+    tool may create it. A tag template or a version change alone MUST NOT authorize publication.
 24. `trigger` says what starts `publish`: `tag`, pushing the version tag, or `dispatch`, starting `publish` by hand,
     which then creates the tag. A list of both means either starts it, and the first is what a tool cutting a release
-    does unless asked for the other. Absent, it is `tag`. A repository whose `trigger` includes `dispatch` MUST except
+    does unless asked for the other. Absent, it is `tag`. This setting selects publication mechanics, not approval to
+    start them. A repository whose `trigger` includes `dispatch` MUST except
     [`tag-version-to-release`](conventions/tag-version-to-release.md).
 25. Under `tag`, whoever cuts the release creates the version tag, signed, on the release commit. `publish` MUST NOT
     create or move it.
@@ -274,12 +280,90 @@ release:
     default. A tool cutting a release MUST pass the SHA, because the branch can move between the merge it verified and
     the run.
 27. A dispatched `publish` MUST refuse, before it publishes anything, when the commit it checked out is not `commit`,
-    when a manifest there declares a version other than `version`, or when `v<version>` already exists. It then creates
-    `v<version>` as "Versions and tags" requires. Where the repository excepts `immutable-tag`, it MAY replace an
-    existing `v<version>` instead, and only when the dispatch asks it to.
+    when a manifest there declares a version other than `version`, or when the exact tag resolved for the selected
+    project already exists. It then creates that tag as "Versions and tags" requires. A dispatch for a repository with
+    several projects MUST also identify its project by declared path; a version alone is not a project selector. Where
+    the repository excepts `immutable-tag`, it MAY replace an existing exact tag only when the dispatch asks it to.
 28. Both triggers MAY be listed only where a dispatched `publish` tags the release commit itself. Where it tags a built
     commit, a pushed tag would name the source of one release and a built tree for every other, so `dispatch` is listed
     alone.
 29. A tag created with a workflow's own `GITHUB_TOKEN` starts no workflow. Under `dispatch`, whatever a tag push would
     have started after publication runs inside `publish` instead. Where both triggers are listed, `publish` MUST create
     the tag with that token, so the tag it creates does not start `publish` a second time.
+
+## Tag templates
+
+The `tag` key belongs to a project group in `.releasetools.yaml`:
+
+```yaml
+projects:
+  - path: [plugins/dialogue, plugins/decisions]
+    manifest: .claude-plugin/plugin.json
+    tag: '{project}/v{version}'
+```
+
+1. A template MUST end in `v{version}`, with `{version}` occurring exactly once. The optional prefix MUST end in `/` and
+   is allowed only when the repository declares more than one distinct project path. Without `tag`, a repository
+   declaring one project uses `v{version}`. A tool selecting a project in a repository with several projects MUST
+   require an explicit template before reading that project's release tags or creating one.
+2. `{version}` is the version the selected project's manifests declare, without `v`. `{project}` is the final path
+   component of the declared project directory, after removing a leading `./` and a trailing `/`. For
+   `plugins/dialogue`, it is `dialogue`. A root project MUST use a literal prefix or `v{version}`; `{project}` MUST NOT
+   depend on the checkout directory's name. Other substitutions MUST be refused.
+3. Templates MAY use literal prefixes, such as `backend/api/v{version}`. A tool MUST validate the resulting full tag ref
+   with Git's ref rules. It MUST refuse prefixes that overlap another declared project's tag namespace, even when the
+   projects currently have different versions. Duplicate project paths follow the first declaration as
+   [Configuration](#configuration) specifies.
+4. A prefix is part of the tag's identity, not part of the semantic version. Version ordering, prereleases, and
+   release-baseline selection MUST operate within the selected project's tag namespace. A changed template MUST NOT
+   cause an existing tag to be renamed or moved. A tool unable to map historical tags to a project MUST report that
+   limit instead of treating another project's tags as its history.
+
+## Release tagging
+
+`release.tagging` applies to the repository. It accepts `after-merge`, `manual`, or `workflow`; absent, it is `manual`.
+The setting is independent of the project's tag template and of `release.trigger`.
+
+1. Under `after-merge`, an invocation that ships a review also creates and pushes the exact tags for the versions that
+   review releases. The merge MUST be confirmed on `release.branch`, and the version at its merge commit MUST be greater
+   than the version at its first parent, or be the first version of a new project. A tool MUST read the declared
+   manifests and changelog at that commit; all available manifests MUST agree. No readable manifest, a decreased
+   version, or conflicting declarations MUST stop tagging. An unchanged version creates no tag. A repository whose
+   release becomes available at merge time MUST except
+   [`tag-version-to-release`](conventions/tag-version-to-release.md), since the tag records that release.
+2. `after-merge` requires `release.trigger: tag`, or its default. When `publish` is absent, pushing the tag requires no
+   publication workflow. When `publish` is present, the tag starts it, and the tool MUST report publication as pending
+   until the workflow succeeds. `checks`, when configured, MUST pass on each exact release commit before its tag is
+   pushed. PR checks on a different SHA do not satisfy that requirement.
+3. Under `manual`, shipping a review MUST NOT create or push release tags or dispatch a publication workflow. A separate
+   release request MUST identify the version and, when several projects are declared, the project to release. A version
+   bump, a release branch name, or a pull request title is not that request. An explicit release request MAY authorize a
+   tool to prepare, merge, and publish the selected release in one invocation, using the declared trigger.
+4. Under `workflow`, the publishing workflow creates the exact tag. A merge tool MUST NOT create or push it, or dispatch
+   publication merely because a review merged. `publish` MUST name the owning workflow. An explicitly requested dispatch
+   follows the existing `dispatch` contract, and a workflow already started by its own configured event is observed
+   rather than started again. An explicit release tool MUST refuse direct tagging under this policy, even when the
+   workflow also accepts tag pushes. Repositories using this policy MUST except `tag-version-to-release`.
+5. A tool MUST pin the release configuration and release branch tip it uses. It MUST verify that each merge commit is in
+   that branch's history, deduplicate repeated merge results, and map each project's version to its own merge SHA. A
+   later stack tip MUST NOT replace an earlier member's merge commit. A queued or pending merge is not confirmation. A
+   partial batch MAY publish only the reviews whose merges have been confirmed. Holding the merge also holds tags.
+6. A release tool creating tags MUST use signed annotated tags and the configured signing key. It MUST compare local and
+   remote refs before writing, and verify each existing tag's target and signature before reusing it. An after-merge
+   publisher MUST report and refuse a tag at a different target or with an invalid required signature. A failed remote
+   query MUST NOT be treated as evidence that a tag is absent. Workflow-owned tags follow their declared workflow's
+   provenance and signing requirements; a signed commit alone does not prove that its tag object is signed.
+7. A tag publisher MUST push only the selected exact refs and MUST honor pre-push hooks. An after-merge publisher MUST
+   never force a tag update. Explicit dispatch follows the tag replacement rules above. A batch of tags MUST be atomic;
+   a remote that cannot provide that guarantee is a refusal. After an uncertain push result, the tool MUST read remote
+   refs before retrying. A failed push MAY leave valid signed local tags for a retry. A tag failure MUST NOT cause a
+   confirmed review to be merged again.
+8. An audit of earlier releases MUST be separate from publishing the current invocation's tags. Under `after-merge`, an
+   audit MAY enumerate missing tags from version transitions on the release branch's first-parent history. Under
+   `manual`, an untagged version transition is an unreleased candidate, not proof of a missed release. Under `workflow`,
+   the tool MUST check the owning workflow's outcome before calling a tag missing. Incomplete history, ambiguous project
+   paths, and version reuse MUST be reported. Applying a current policy to history that predates it requires an explicit
+   audit scope, and publishing that history requires a separate request.
+9. A tool reading `release.tagging` MUST reject unknown values and incompatible settings before publication. It MUST NOT
+   treat an unsupported template or policy as permission to use the default. These settings grant no right to bypass the
+   user's command permissions, signing requirements, or repository protections.
