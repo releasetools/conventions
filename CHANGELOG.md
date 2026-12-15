@@ -2,6 +2,14 @@
 
 Dated entries, newest first.
 
+## 2026-12-15
+
+- `release_tag_by`, in the `[releasetools]` table of the repository's root `.toolfile`, says who creates a release tag:
+  `user`, `github` or `ci`. Unset, the repository has no requirement and a merge alone does not authorize publication.
+  Under `user`, any tool on the user's machine may sign and push the exact tag once the version bump merges. A tool
+  refuses a `.releasetools.yaml` that still declares `release.tagging`, which `release_tag_by` replaces: `manual` and
+  `after-merge` become `user`, and `workflow` becomes `github` or `ci`.
+
 ## 2026-11-29
 
 - Repositories declaring several projects can name their release tags with project templates. Version comparisons and

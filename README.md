@@ -28,25 +28,25 @@ To say which ones you skip, name them there too, and in `conventions.except` whe
 
 ## Release tags
 
-The [tag template](FORMAT.md#tag-templates) names a release; the [tagging policy](FORMAT.md#release-tagging) controls
-who creates the tag and when. A version change alone does not authorize publication. These keys describe the contract
-for implementing tools; update configuration readers and release tools before adopting them. The
+The [tag template](FORMAT.md#tag-templates) names a release; [`release_tag_by`](FORMAT.md#release-tagging), in the
+repository's `.toolfile`, says who creates the tag. A version change alone does not authorize publication. These keys
+describe the contract for implementing tools; update configuration readers and release tools before adopting them. The
 [`declared-release-tags`](conventions/declared-release-tags.md) convention gives configuration examples.
 
-| Release flow                                                | `release.tagging`     | Action after a review merges                                                   |
-| ----------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------ |
-| Each plugin version is available from the merged repository | `after-merge`         | Sign and push each changed project's exact tag on its merge commit             |
-| A tag push starts a separately requested release            | `manual`              | Leave the version ready for that request                                       |
-| A publication workflow creates the tag                      | `workflow`            | Leave tagging to the workflow; do not dispatch it just because a review merged |
-| Several directories share one version and release           | Any applicable policy | Declare one project with several manifests and use `v<version>`                |
+| Release flow                                          | `release_tag_by`     | Action after a review merges                                                   |
+| ----------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| The user's machine signs the tag once the bump merges | `user`               | Sign and push each changed project's exact tag on its merge commit             |
+| A tag push starts a separately requested release      | unset                | Leave the version ready for that request                                       |
+| A workflow creates the tag with GitHub's credentials  | `github`             | Leave tagging to the workflow; do not dispatch it just because a review merged |
+| A CI job signs the tag after the merge                | `ci`                 | Leave tagging to CI; do not dispatch it just because a review merged           |
+| Several directories share one version and release     | Any applicable value | Declare one project with several manifests and use `v<version>`                |
 
 Only repositories declaring several projects can use prefixes such as `dialogue/v0.19.0`. A single project uses
-`v<version>`, even when several packages or directories share its release. A template does not select a tagging policy;
-the default policy is `manual`.
+`v<version>`, even when several packages or directories share its release. A template does not set `release_tag_by`.
 
 `release.trigger` remains the publication mechanism: a tag push, a workflow dispatch, or a declared choice of both. It
-does not authorize a merge tool to start a release. Under `workflow`, an explicit release uses the workflow's supported
-dispatch path instead of creating its tag directly.
+does not authorize a merge tool to start a release. Under `github` or `ci`, an explicit release uses the workflow's
+supported dispatch path instead of creating its tag directly.
 
 ### Publication cases
 
@@ -55,7 +55,7 @@ release tools already implement the new configuration.
 
 | Case                                                           | Required result                                                                         |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| An `after-merge` review changes several plugin versions        | One tag per changed project, all at that merge SHA                                      |
+| A `user` review changes several plugin versions                | One tag per changed project, all at that merge SHA                                      |
 | Two merged reviews change different plugins                    | Each group uses its own merge SHA                                                       |
 | A version is unchanged                                         | No tag candidate                                                                        |
 | A generated manifest is absent but both client manifests agree | Use the present manifests and identify them in the evidence                             |
@@ -66,27 +66,27 @@ release tools already implement the new configuration.
 | The remote changes during publication                          | Atomic push rejects conflicting refs; report the readback                               |
 | Signing, checks, or a pre-push hook fails                      | No successful publication claim; keep the confirmed merge result                        |
 | A workflow owns the tag                                        | No direct tag creation or automatic dispatch by the merge tool                          |
-| `after-merge` history contains several untagged versions       | Return every provable release commit, not only the latest version                       |
+| `user` history contains several untagged versions              | Return every provable release commit, not only the latest version                       |
 | History or the remote is unavailable                           | Refuse; do not report that nothing is missing                                           |
-| A version bump merges under `manual`                           | Wait for an explicit release request                                                    |
+| A version bump merges with `release_tag_by` unset              | Wait for an explicit release request                                                    |
 | A tag starts a publication workflow                            | Report publication pending until the workflow succeeds                                  |
 | A batch merges only some reviews                               | Tag only the confirmed merges                                                           |
 | A merge is queued, pending, or held                            | Create no release tag for that review                                                   |
-| An audit finds older untagged manual versions                  | Report unreleased candidates without publishing them                                    |
-| A template or policy is unsupported or ambiguous               | Refuse before writing tags                                                              |
+| An audit finds older untagged versions with the key unset      | Report unreleased candidates without publishing them                                    |
+| A template or `release_tag_by` is unsupported or ambiguous     | Refuse before writing tags                                                              |
 
 ### Other release flows
 
-The same policy distinction applies when publication has more steps:
+The same distinction applies when publication has more steps:
 
-| Flow                                                                             | Treatment                                                                                                      |
-| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| CI publishes automatically on a branch push or schedule and creates its own tags | The workflow owns tagging; a merge tool does not start a second run                                            |
-| CI tags a built tree outside the release branch                                  | Trace the tag through the built commit's `Source-Commit` trailer                                               |
-| A source release publishes satellite repositories                                | The source workflow owns the satellite tags; shipping the source PR does not tag those repositories            |
-| A prerelease or backport is selected explicitly                                  | Keep its project namespace and release branch; do not move floating tags as part of exact tagging              |
-| Every main-branch commit publishes a development snapshot                        | A snapshot does not imply an exact release tag                                                                 |
-| Different projects in one repository need different publication owners           | The repository-wide policy cannot express that split; keep merge tagging off and use explicit project releases |
+| Flow                                                                             | Treatment                                                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| CI publishes automatically on a branch push or schedule and creates its own tags | The workflow owns tagging; a merge tool does not start a second run                                     |
+| CI tags a built tree outside the release branch                                  | Trace the tag through the built commit's `Source-Commit` trailer                                        |
+| A source release publishes satellite repositories                                | The source workflow owns the satellite tags; shipping the source PR does not tag those repositories     |
+| A prerelease or backport is selected explicitly                                  | Keep its project namespace and release branch; do not move floating tags as part of exact tagging       |
+| Every main-branch commit publishes a development snapshot                        | A snapshot does not imply an exact release tag                                                          |
+| Different projects in one repository need different publication owners           | The repository-wide setting cannot express that split; leave it unset and use explicit project releases |
 
 The CI event that starts a workflow remains in its workflow file. `release.trigger` describes the tag or dispatch entry
 points a release tool can invoke; it does not model schedules or upstream workflow events.

@@ -250,7 +250,6 @@ release:
   checks: tests.yml
   publish: publish.yml
   trigger: tag
-  tagging: manual
   registry: https://registry.example/<name>/{version}
 ```
 
@@ -321,49 +320,63 @@ projects:
 
 ## Release tagging
 
-`release.tagging` applies to the repository. It accepts `after-merge`, `manual`, or `workflow`; absent, it is `manual`.
-The setting is independent of the project's tag template and of `release.trigger`.
+`release_tag_by`, in the `[releasetools]` table of the repository's [`.toolfile`](https://github.com/toolfile/toolfile),
+says who creates a release tag. It accepts `user`, `github` or `ci`. Unset, the repository has no requirement. The
+setting is independent of the project's tag template and of `release.trigger`.
 
-1. Under `after-merge`, an invocation that ships a review also creates and pushes the exact tags for the versions that
-   review releases. The merge MUST be confirmed on `release.branch`, and the version at its merge commit MUST be greater
-   than the version at its first parent, or be the first version of a new project. A tool MUST read the declared
-   manifests and changelog at that commit; all available manifests MUST agree. No readable manifest, a decreased
-   version, or conflicting declarations MUST stop tagging. An unchanged version creates no tag. A repository whose
-   release becomes available at merge time MUST except
+```toml
+# Settings for developer tools: https://github.com/toolfile/toolfile
+[releasetools]
+release_tag_by = "user"
+```
+
+1. A tool reads `release_tag_by` from the `.toolfile` at the repository's root, in the commit or tree whose release
+   configuration it pins. A `.toolfile` outside the repository, the user file included, does not set it. A tool MUST
+   refuse a `.releasetools.yaml` that declares `release.tagging`, and name `release_tag_by` in its refusal.
+2. Under `user`, the user's machine creates the tag, signed with the user's key. Once a review that changes a version
+   merges, any tool on that machine MAY create and push the exact tags for the versions that review releases, including
+   the tool that shipped the review. The merge MUST be confirmed on `release.branch`, and the version at its merge
+   commit MUST be greater than the version at its first parent, or be the first version of a new project. A tool MUST
+   read the declared manifests and changelog at that commit; all available manifests MUST agree. No readable manifest, a
+   decreased version, or conflicting declarations MUST stop tagging. An unchanged version creates no tag. A repository
+   whose release becomes available at merge time MUST except
    [`tag-version-to-release`](conventions/tag-version-to-release.md), since the tag records that release.
-2. `after-merge` requires `release.trigger: tag`, or its default. When `publish` is absent, pushing the tag requires no
+3. `user` requires `release.trigger: tag`, or its default. When `publish` is absent, pushing the tag requires no
    publication workflow. When `publish` is present, the tag starts it, and the tool MUST report publication as pending
    until the workflow succeeds. `checks`, when configured, MUST pass on each exact release commit before its tag is
    pushed. PR checks on a different SHA do not satisfy that requirement.
-3. Under `manual`, shipping a review MUST NOT create or push release tags or dispatch a publication workflow. A separate
-   release request MUST identify the version and, when several projects are declared, the project to release. A version
-   bump, a release branch name, or a pull request title is not that request. An explicit release request MAY authorize a
-   tool to prepare, merge, and publish the selected release in one invocation, using the declared trigger.
-4. Under `workflow`, the publishing workflow creates the exact tag. A merge tool MUST NOT create or push it, or dispatch
-   publication merely because a review merged. `publish` MUST name the owning workflow. An explicitly requested dispatch
-   follows the existing `dispatch` contract, and a workflow already started by its own configured event is observed
-   rather than started again. An explicit release tool MUST refuse direct tagging under this policy, even when the
-   workflow also accepts tag pushes. Repositories using this policy MUST except `tag-version-to-release`.
-5. A tool MUST pin the release configuration and release branch tip it uses. It MUST verify that each merge commit is in
+4. Unset, shipping a review MUST NOT create or push release tags or dispatch a publication workflow. A separate release
+   request MUST identify the version and, when several projects are declared, the project to release. A version bump, a
+   release branch name, or a pull request title is not that request. An explicit release request MAY authorize a tool to
+   prepare, merge, and publish the selected release in one invocation, using the declared trigger. Under `user`, the
+   same request MAY do the same.
+5. Under `github`, a workflow creates the exact tag with GitHub's credentials, such as the workflow's own
+   `GITHUB_TOKEN`. Under `ci`, a CI job creates and signs it after the merge, with a key that CI holds. Under either,
+   `publish` MUST name the owning workflow, and a merge tool MUST NOT create or push the tag, or dispatch publication
+   merely because a review merged. An explicitly requested dispatch follows the existing `dispatch` contract, and a
+   workflow already started by its own configured event is observed rather than started again. An explicit release tool
+   MUST refuse direct tagging under either value, even when the workflow also accepts tag pushes. Repositories using
+   them MUST except `tag-version-to-release`.
+6. A tool MUST pin the release configuration and release branch tip it uses. It MUST verify that each merge commit is in
    that branch's history, deduplicate repeated merge results, and map each project's version to its own merge SHA. A
    later stack tip MUST NOT replace an earlier member's merge commit. A queued or pending merge is not confirmation. A
    partial batch MAY publish only the reviews whose merges have been confirmed. Holding the merge also holds tags.
-6. A release tool creating tags MUST use signed annotated tags and the configured signing key. It MUST compare local and
-   remote refs before writing, and verify each existing tag's target and signature before reusing it. An after-merge
-   publisher MUST report and refuse a tag at a different target or with an invalid required signature. A failed remote
-   query MUST NOT be treated as evidence that a tag is absent. Workflow-owned tags follow their declared workflow's
-   provenance and signing requirements; a signed commit alone does not prove that its tag object is signed.
-7. A tag publisher MUST push only the selected exact refs and MUST honor pre-push hooks. An after-merge publisher MUST
-   never force a tag update. Explicit dispatch follows the tag replacement rules above. A batch of tags MUST be atomic;
-   a remote that cannot provide that guarantee is a refusal. After an uncertain push result, the tool MUST read remote
-   refs before retrying. A failed push MAY leave valid signed local tags for a retry. A tag failure MUST NOT cause a
-   confirmed review to be merged again.
-8. An audit of earlier releases MUST be separate from publishing the current invocation's tags. Under `after-merge`, an
-   audit MAY enumerate missing tags from version transitions on the release branch's first-parent history. Under
-   `manual`, an untagged version transition is an unreleased candidate, not proof of a missed release. Under `workflow`,
-   the tool MUST check the owning workflow's outcome before calling a tag missing. Incomplete history, ambiguous project
-   paths, and version reuse MUST be reported. Applying a current policy to history that predates it requires an explicit
-   audit scope, and publishing that history requires a separate request.
-9. A tool reading `release.tagging` MUST reject unknown values and incompatible settings before publication. It MUST NOT
-   treat an unsupported template or policy as permission to use the default. These settings grant no right to bypass the
-   user's command permissions, signing requirements, or repository protections.
+7. A release tool creating tags MUST use signed annotated tags and the configured signing key. It MUST compare local and
+   remote refs before writing, and verify each existing tag's target and signature before reusing it. A publisher that
+   tags after a merge MUST report and refuse a tag at a different target or with an invalid required signature. A failed
+   remote query MUST NOT be treated as evidence that a tag is absent. Workflow-owned tags follow their declared
+   workflow's provenance and signing requirements; a signed commit alone does not prove that its tag object is signed.
+8. A tag publisher MUST push only the selected exact refs and MUST honor pre-push hooks. A publisher that tags after a
+   merge MUST never force a tag update. Explicit dispatch follows the tag replacement rules above. A batch of tags MUST
+   be atomic; a remote that cannot provide that guarantee is a refusal. After an uncertain push result, the tool MUST
+   read remote refs before retrying. A failed push MAY leave valid signed local tags for a retry. A tag failure MUST NOT
+   cause a confirmed review to be merged again.
+9. An audit of earlier releases MUST be separate from publishing the current invocation's tags. Under `user`, an audit
+   MAY enumerate missing tags from version transitions on the release branch's first-parent history. Unset, an untagged
+   version transition is an unreleased candidate, not proof of a missed release. Under `github` or `ci`, the tool MUST
+   check the owning workflow's outcome before calling a tag missing. Incomplete history, ambiguous project paths, and
+   version reuse MUST be reported. Applying a current setting to history that predates it requires an explicit audit
+   scope, and publishing that history requires a separate request.
+10. A tool reading `release_tag_by` MUST reject unknown values and incompatible settings before publication. It MUST NOT
+    treat an unknown value or an unsupported template as the key being unset. These settings grant no right to bypass
+    the user's command permissions, signing requirements, or repository protections.
