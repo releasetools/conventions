@@ -75,12 +75,14 @@ Publishing them:
 3. A change marked breaking MUST add its entry in the change itself, to the file for the version that change claims.
    Where the project's manifest still declares a released version, the change claims none, and the entry goes in
    `.releasetools/mind-the-diff/unreleased.md`. A tool MUST fail a breaking change that adds no entry.
-4. A release MUST rename `unreleased.md` to `<version>.md` and set its title. A release commit MUST NOT carry
-   `unreleased.md`.
+4. A release MUST rename `unreleased.md` to `<version>.md` and set its title. It MUST do the same to the file of a
+   version that a change claimed and no release carried, such as `1.3.0.md` at the release of 2.0.0. A release commit
+   MUST NOT carry `unreleased.md`, or a file named for a version that was not released.
 5. A release's upgrade file MUST NOT be deleted, so the directory at any release holds the file of every earlier release
    that has one.
 6. A file MAY be corrected after its release. A correction MUST keep each entry's id.
-7. Generated release notes for a release that has an upgrade file MUST link the file.
+7. Generated release notes for a release that has an upgrade file MUST link the file on the release branch, where rule 5
+   keeps it and a correction reaches the link. A tag on a built tree does not carry the file.
 8. Software that refuses input which an earlier release accepted SHOULD name the upgrade file's version and the entry's
    id in its message.
 
