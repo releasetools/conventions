@@ -113,25 +113,38 @@ The file:
 18. An entry MUST NOT ask for a credential. Its commands MUST NOT download or install anything except a release of the
     project.
 
-Applying them. These rules bind a tool or an agent that upgrades somebody's use of a project:
+Reading them. These rules bind a tool or an agent that reads a project's upgrade files for a person who uses the
+project. It **checks** before the person takes a newer release, to report what that release breaks for them. It
+**heals** after they took one, to change the places that the release broke:
 
-19. It MUST establish two exact versions: the version in use, and the version to move to. It MUST ask for a version it
-    cannot establish. For the files of a repository, the version in use is the one those files were last upgraded to,
-    which a newer binary on the same machine does not show.
-20. It MUST read `.releasetools/mind-the-diff/` in the project's repository, at the release commit of one of the
-    project's exact version tags, found as [Versions and tags](#versions-and-tags) says. It MUST NOT read the directory
-    from an unreleased branch, and a built artifact is not required to carry it. It SHOULD read the newest release,
-    which holds every correction.
-21. It MUST select the files whose version is greater than the version in use and not greater than the version to move
-    to, compared by semantic version rules. It MUST take the files in ascending order, and the entries of a file in the
-    order the file gives them.
-22. It MUST run the `Detect` of every selected entry over the places that the entry's `Where` names, before it changes
-    anything. It MUST then show the person what it found and what it is about to change.
-23. It MUST NOT run a `Change` on a place that `Detect` did not find, and MUST NOT change anything that `Where` does not
-    name.
-24. It MUST stop for the person's answer on each item under `Ask first`.
+19. It MUST establish an upper version: the version the person would take, when it checks, and the version they have,
+    when it heals. A check that names no version takes the project's newest release that is not a pre-release. It MUST
+    ask for an upper version it cannot establish. It SHOULD establish a lower version: the version the person has, when
+    it checks, and the version they had before, when it heals. It MUST NOT guess a lower version, and MAY go without
+    one. The files of a repository were last brought to a version that the software on the same machine does not show.
+20. It MUST take the project's repository from the person, or from a record that names it, such as a package's manifest,
+    a package manager's record or a clone's remote. It MUST NOT follow an upgrade file from a repository it guessed. It
+    MUST read `.releasetools/mind-the-diff/` in that repository, at the release commit of one of the project's exact
+    version tags, found as [Versions and tags](#versions-and-tags) says. It MUST NOT read the directory from an
+    unreleased branch, and a built artifact is not required to carry it. It SHOULD read the newest release that is not a
+    pre-release, which holds every correction, or the upper version's own release when that one is newer.
+21. It MUST select the files whose version is not greater than the upper version and, when it has a lower version,
+    greater than that one, compared by semantic version rules. With no lower version it selects every file up to the
+    upper version, and MUST say so. It MUST take the files in ascending order, and the entries of a file in the order
+    the file gives them.
+22. It MUST read the prose under the title of each selected file. It MUST run the `Detect` of every selected entry over
+    the places that the entry's `Where` names, before it changes anything. A `Detect` that needs a release the person
+    does not have MUST be reported as not run, and a check MUST NOT install a release to run one. It MUST then show the
+    person what it found, and what `Change` does to each place found.
+23. A check ends there: it MUST NOT run a `Change`. When it heals, it MUST NOT run a `Change` on a place that `Detect`
+    did not find, and MUST NOT change anything that `Where` does not name.
+24. It MUST stop for the person's answer on each item under `Ask first`. With no lower version, it MUST also wait for
+    the person to confirm what it showed before the first `Change`, since an old entry can find a place that a later
+    release introduced.
 25. It MUST run `Verify` after each `Change`. When `Verify` fails it MUST stop and report the failure.
-26. It MUST end with a report of what it changed, what `Detect` found that it left alone, and what waits for a person.
+26. It MUST end with a report of what it changed, what `Detect` found that it left alone, what it could not check, and
+    what waits for a person. It MUST NOT report that nothing breaks for a project with no upgrade files, or for releases
+    older than the project's oldest upgrade file: neither says anything about its breaking changes.
 
 Refusing what a break replaced. These rules bind a project that follows
 [`breaking-refuses-old`](conventions/breaking-refuses-old.md):

@@ -12,10 +12,10 @@ for each break where to look, how to detect it, what to change and how to verify
 
 ## Why
 
-The `BREAKING CHANGE:` footer is one sentence for a person. The person upgrading now has an agent that can search their
-shell files, their repositories and their CI for every use of the thing that moved, and change each one. For that the
-agent needs the places to search, a test for whether a place is affected, the exact change, and a check that the change
-worked.
+The `BREAKING CHANGE:` footer is one sentence for a person. That person takes a new release through a package manager,
+and a setting or a command they rely on stops working. They now have an agent that can search their shell files, their
+repositories and their CI for every use of the thing that moved, and change each one. For that the agent needs the
+places to search, a test for whether a place is affected, the exact change, and a check that the change worked.
 
 Without the file, the only place the upgrade can live is the software's own code. The software reads the previous format
 beside the current one, keeps an alias for each renamed flag and holds a deprecation open across several releases, and
@@ -24,7 +24,7 @@ outside the code that runs every day.
 
 Some breaks fail nothing. A default that changed, or a setting that now means something else, runs without an error and
 does the wrong thing, so nothing sends the person to the release notes. The detect step is the only alarm that such a
-break has, and an agent runs the step before the new release does any work.
+break has, and an agent can run the step before the person takes the release.
 
 ## Examples
 
@@ -110,13 +110,19 @@ and the upgrade file is the procedure behind the sentence.
 
 A person with no agent reads the same file as a runbook. Each section is written so that a person can carry it out.
 
-The files work where the person upgrading controls every place the break touches: their machine, their repositories and
-their CI. A file that teammates read with an older release, or a protocol between two services deployed separately, has
-a second party that upgrades on its own schedule. An entry for such a break names that party under Ask first, and the
-agent stops there for a person.
+The files work where the person who takes the release controls every place the break touches: their machine, their
+repositories and their CI. A file that teammates read with an older release, or a protocol between two services deployed
+separately, has a second party that takes releases on its own schedule. An entry for such a break names that party under
+Ask first, and the agent stops there for a person.
 
-An upgrade file is a set of instructions that an agent runs on somebody's machine. The agent reads the file from a
-published release, runs Detect before any change, and changes only the places that Where names.
+An agent reads the files at two moments. Before the person takes a newer release, it runs Detect and reports what that
+release breaks for them, and it changes nothing. After they took one and something stopped working, it finds the entry
+that explains the failure and makes that entry's change. A refusal that names its entry, as
+[`breaking-refuses-old`](breaking-refuses-old.md) requires, leads the agent to the entry in one step.
+
+An upgrade file is a set of instructions that an agent runs on somebody's machine. The agent takes the project's
+repository from a record that names it, reads the file from a published release, runs Detect before any change, and
+changes only the places that Where names.
 
 A setting is a place like any other. An entry about a key in a settings file, such as `.toolfile`, names the key and
 says what each affected value does from this release on. An agent then reasons from the value it finds, and the settings
