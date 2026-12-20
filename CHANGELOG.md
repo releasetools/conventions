@@ -2,6 +2,16 @@
 
 Dated entries, newest first.
 
+## 2026-12-20
+
+- `mind-the-diff`: a release that carries a breaking change ships `.releasetools/mind-the-diff/<version>.md`. Each entry
+  says where to look, how to detect the break, what to change and how to verify the change. FORMAT defines the
+  directory, the sections of an entry, and the steps a tool or an agent follows to check the files before a person takes
+  a release and to heal what a release broke.
+- `breaking-refuses-old`: after a breaking change, a release refuses the input that the change replaced and names the
+  upgrade entry. A conversion that nobody can do by hand is one command in one named release. A project that follows the
+  convention needs no deprecation release before a removal.
+
 ## 2026-12-15
 
 - `release_tag_by`, in the `[releasetools]` table of the repository's root `.toolfile`, says who creates a release tag:
