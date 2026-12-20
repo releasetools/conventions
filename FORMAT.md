@@ -59,6 +59,94 @@ Under a squash merge the pull request title becomes the subject, so the subject 
 3. A tool MUST fail a breaking change with no footer, or with an empty one.
 4. Generated release notes MUST place breaking changes first, and MUST render each footer with its note.
 
+## Upgrade files
+
+An **upgrade file** tells a person, or the agent working for them, how to take what they own from the release before to
+this one. An **entry** is the part of an upgrade file that covers one breaking change. A **place** is one thing an entry
+can touch: a file on a machine, a file in a repository, a CI configuration, a key in a settings file.
+
+Publishing them:
+
+1. A project keeps its upgrade files in `.releasetools/mind-the-diff/`, in the project's own directory. The name is
+   fixed, so a reader finds the directory without reading any configuration.
+2. A release that contains a change marked breaking MUST carry `.releasetools/mind-the-diff/<version>.md`, where
+   `<version>` is the version the release declares, with no leading `v`. A release that contains none carries no file
+   for its version.
+3. A change marked breaking MUST add its entry in the change itself, to the file for the version that change claims.
+   Where the project's manifest still declares a released version, the change claims none, and the entry goes in
+   `.releasetools/mind-the-diff/unreleased.md`. A tool MUST fail a breaking change that adds no entry.
+4. A release MUST rename `unreleased.md` to `<version>.md` and set its title. A release commit MUST NOT carry
+   `unreleased.md`.
+5. A release's upgrade file MUST NOT be deleted, so the directory at any release holds the file of every earlier release
+   that has one.
+6. A file MAY be corrected after its release. A correction MUST keep each entry's id.
+7. Generated release notes for a release that has an upgrade file MUST link the file.
+8. Software that refuses input which an earlier release accepted SHOULD name the upgrade file's version and the entry's
+   id in its message.
+
+The file:
+
+9. The file MUST open with `# <version>`, or with `# Unreleased` in `unreleased.md`. Prose that applies to the whole
+   upgrade, such as the order of the work, MAY follow the title.
+10. An entry MUST open with `## <id>`. An id is lowercase and hyphenated, MUST be unique among the project's upgrade
+    files, and MUST NOT change.
+11. The first paragraph of an entry MUST say what changed for somebody who runs the software.
+12. An entry MUST carry the four sections below as `###` headings, in this order:
+
+    | Section  | Holds                                                                                      |
+    | -------- | ------------------------------------------------------------------------------------------ |
+    | `Where`  | The places the break can touch. It MUST say which of them somebody else also reads.        |
+    | `Detect` | Commands or checks that tell whether one place is affected. They MUST NOT change anything. |
+    | `Change` | What to do to an affected place. A step that has one right result MUST be a command.       |
+    | `Verify` | A check that passes only when the change to a place is complete.                           |
+
+13. Where `Change` alters a place, `Detect` MUST find nothing there afterwards. An upgrade file applied twice changes
+    nothing the second time.
+14. A command MUST name the release that runs it, when that release is not the one the file belongs to.
+15. A `Change` that converts data nobody can edit safely by hand, such as a signed or an encrypted file, MUST be a
+    command, and MUST name one exact release of the project that provides the command.
+16. An entry MUST carry `### Ask first`, between `Detect` and `Change`, when its `Change` cannot be undone, when it
+    alters a place that somebody else also reads, or when it offers a choice. The section lists what a person decides or
+    confirms before `Change` runs. For a place that somebody else reads, it names the version those readers need.
+17. An entry about a key in a settings file MUST name the key, and MUST say what each affected value does from this
+    release on.
+18. An entry MUST NOT ask for a credential. Its commands MUST NOT download or install anything except a release of the
+    project.
+
+Applying them. These rules bind a tool or an agent that upgrades somebody's use of a project:
+
+19. It MUST establish two exact versions: the version in use, and the version to move to. It MUST ask for a version it
+    cannot establish. For the files of a repository, the version in use is the one those files were last upgraded to,
+    which a newer binary on the same machine does not show.
+20. It MUST read `.releasetools/mind-the-diff/` in the project's repository, at the release commit of one of the
+    project's exact version tags, found as [Versions and tags](#versions-and-tags) says. It MUST NOT read the directory
+    from an unreleased branch, and a built artifact is not required to carry it. It SHOULD read the newest release,
+    which holds every correction.
+21. It MUST select the files whose version is greater than the version in use and not greater than the version to move
+    to, compared by semantic version rules. It MUST take the files in ascending order, and the entries of a file in the
+    order the file gives them.
+22. It MUST run the `Detect` of every selected entry over the places that the entry's `Where` names, before it changes
+    anything. It MUST then show the person what it found and what it is about to change.
+23. It MUST NOT run a `Change` on a place that `Detect` did not find, and MUST NOT change anything that `Where` does not
+    name.
+24. It MUST stop for the person's answer on each item under `Ask first`.
+25. It MUST run `Verify` after each `Change`. When `Verify` fails it MUST stop and report the failure.
+26. It MUST end with a report of what it changed, what `Detect` found that it left alone, and what waits for a person.
+
+Refusing what a break replaced. These rules bind a project that follows
+[`breaking-refuses-old`](conventions/breaking-refuses-old.md):
+
+27. From the release an entry belongs to, the software MUST refuse the input that the entry replaced, such as a format
+    or a name. It MUST NOT accept that input under an alias, and MUST NOT convert it as a side effect of another
+    command.
+28. The refusal MUST name the entry's id and its upgrade file, which makes rule 8 a requirement for such a project.
+29. A conversion command that an entry names MAY read the replaced format. The entry names one exact release that
+    carries the command, and no later release is required to carry it.
+30. A format that outlives the release that wrote it MUST carry a version marker. A release MUST refuse a marker it does
+    not know.
+31. A change that gives existing input a new meaning SHOULD give that input a new name, so that rule 27 applies to the
+    old one.
+
 ## The block
 
 A release note is declared in a fenced code block tagged `release-note` in the change's description:
