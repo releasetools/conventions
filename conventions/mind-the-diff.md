@@ -34,7 +34,7 @@ The entry says what each old value becomes, so an agent can reason from the valu
 ````markdown
 # 0.13.0
 
-## release-tag-by
+## release-toolfile-tag-by-1
 
 The plugin refuses a `.releasetools.yaml` that declares `release.tagging`. `release_tag_by`, in the `[releasetools]`
 table of the repository's `.toolfile`, now says who creates a release tag.
@@ -93,7 +93,7 @@ Good, a notice. `acme status --json` is called as before and prints something el
 script from one that still expects the old shape. The entry lists the callers and says what each has to handle:
 
 ````markdown
-## status-json-state-object
+## acme-status-json-state-4
 
 `acme status --json` prints `state` as an object, `{"name": "ready", "since": "<time>"}`. Before, `state` was the string
 `"ready"`.
