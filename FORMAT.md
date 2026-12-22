@@ -82,18 +82,21 @@ Publishing them:
    MUST NOT carry `unreleased.md`, or a file named for a version that was not released.
 5. A release's upgrade file MUST NOT be deleted, so the directory at any release holds the file of every earlier release
    that has one.
-6. A file MAY be corrected after its release. A correction MUST keep each entry's id.
+6. A file MAY be corrected after its release. A correction MAY change an entry's id.
 7. Generated release notes for a release that has an upgrade file MUST link the file on the release branch, where rule 5
    keeps it and a correction reaches the link. A tag on a built tree does not carry the file.
-8. Software that refuses input which an earlier release accepted SHOULD name the upgrade file's version and the entry's
-   id in its message.
+8. Software that refuses input which an earlier release accepted SHOULD name the upgrade file's version in its message.
+   It SHOULD NOT name an entry's id, because rule 10 lets the id change after the release.
 
 The file:
 
 9. The file MUST open with `# <version>`, or with `# Unreleased` in `unreleased.md`. Prose that applies to the whole
    upgrade, such as the order of the work, MAY follow the title.
-10. An entry MUST open with `## <id>`. An id is lowercase and hyphenated, MUST be unique among the project's upgrade
-    files, and MUST NOT change.
+10. An entry MUST open with `## <id>`. An id holds only lowercase letters, digits and hyphens, and MUST be unique among
+    the project's upgrade files. It SHOULD have the shape `<project>-<part>-<break>-<n>`: the project's name, the part
+    that the break affects, the break in one or two words, and a number one above the highest that ends an id in the
+    project's upgrade files. A tool that writes entries SHOULD generate it. An id is a reference that people and tools
+    use to point at an entry. An author MAY change it, so nothing MUST depend on its value.
 11. The first paragraph of an entry MUST say what changed for somebody who runs the software.
 12. An entry MUST carry the four sections below as `###` headings, in this order:
 
@@ -165,9 +168,11 @@ Refusing what a break replaced. These rules bind a project that follows
 
 27. From the release an entry belongs to, the software MUST refuse the input that the entry replaced, such as a format
     or a name. It MUST NOT accept that input under an alias, and MUST NOT convert it as a side effect of another
-    command. A notice replaces no input, so this rule and rule 28 do not bind it; rule 31 is how such a project avoids
-    needing one.
-28. The refusal MUST name the entry's id and its upgrade file, which makes rule 8 a requirement for such a project.
+    command. It MAY ignore input whose removal changes no result, such as a setting left at the value that the release
+    now always uses. A notice replaces no input, so this rule and rule 28 do not bind it; rule 31 is how such a project
+    avoids needing one.
+28. The refusal MUST name the upgrade file of the entry, which makes the first sentence of rule 8 a requirement for such
+    a project.
 29. A conversion command that an entry names MAY read the replaced format. The entry names one exact release that
     carries the command, and no later release is required to carry it.
 30. A format that outlives the release that wrote it MUST carry a version marker. A release MUST refuse a marker it does

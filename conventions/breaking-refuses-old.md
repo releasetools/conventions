@@ -7,7 +7,7 @@ superseded_by: null
 
 # breaking-refuses-old
 
-After a breaking change, a release refuses the input that the change replaced and names the upgrade entry, and its code
+After a breaking change, a release refuses the input that the change replaced and names the upgrade file, and its code
 keeps no second path for that input.
 
 ## Why
@@ -22,15 +22,15 @@ somebody asked it only to read. A release that keeps an old key and gives the ke
 and does something its user did not choose.
 
 Refusing costs the user one step, and [`mind-the-diff`](mind-the-diff.md) makes that step cheap: the refusal names an
-entry, and the entry tells an agent where to look and what to change.
+upgrade file, and its entries tell an agent where to look and what to change.
 
 ## Examples
 
-Good, a refusal that names the entry:
+Good, a refusal that names the upgrade file:
 
 ```
 acme: store format 2 is not supported by acme 2.1.0.
-Upgrade it with the entry store-format-3 in .releasetools/mind-the-diff/2.0.0.md.
+Upgrade it with .releasetools/mind-the-diff/2.0.0.md.
 ```
 
 Good, a key whose meaning changed takes a new name. In `acme` 1.x, `policy.relax` could turn a user's setting off. The

@@ -4,6 +4,10 @@ Dated entries, newest first.
 
 ## 2026-12-22
 
+- `mind-the-diff`: an entry's id is a reference and may change. It has a recommended shape,
+  `<project>-<part>-<break>-<n>`, and a tool that writes entries generates it. A refusal names the upgrade file and no
+  longer the id.
+- `breaking-refuses-old`: a release may ignore replaced input whose removal changes no result.
 - `mind-the-diff`: an upgrade file can hold a notice, an entry for a break that changes what the software gives back
   while a call to it is written as before. A notice carries `Where`, `Detect` and `Review`, with no `Change` and no
   `Verify`. A reader shows each place found as a place to review, alters one only when the person asks, and reports the
