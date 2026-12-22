@@ -4,6 +4,10 @@ Dated entries, newest first.
 
 ## 2026-12-22
 
+- [`mind-the-diff`](conventions/mind-the-diff.md) gives each project a README with its first upgrade entry. CLI errors
+  can point to the GitHub directory where users and coding agents can read the guide.
+- [`breaking-refuses-old`](conventions/breaking-refuses-old.md) shows how to report a removed command and when a tool
+  can safely ignore an obsolete setting.
 - `mind-the-diff`: an entry's id is a reference and may change. It has a recommended shape,
   `<project>-<part>-<break>-<n>`, and a tool that writes entries generates it. A refusal names the upgrade file and no
   longer the id.

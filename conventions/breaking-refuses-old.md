@@ -7,67 +7,68 @@ superseded_by: null
 
 # breaking-refuses-old
 
-After a breaking change, a release refuses the input that the change replaced and names the upgrade file, and its code
-keeps no second path for that input.
+When you drop support for a command, flag, setting or file format, your tool rejects the old input and points users to
+the upgrade file for that change.
 
 ## Why
 
-Code that still accepts the old input has to be read, tested and kept working by everybody who changes that code
-afterwards. A format reader for last year's files, an alias for a renamed flag and a deprecation that spans several
-releases are each a second path through the same logic. The person the path protects pays nothing for it, and every
-later change pays a little.
+Six months after you rename `acme put` to `acme store`, a CI job fails. The person fixing the build sees
+`unknown command: put`. Which command should they use now? Which other scripts will fail?
 
-A second path also guesses. A release that reads an old file and converts it while it works has changed the file that
-somebody asked it only to read. A release that keeps an old key and gives the key a new meaning runs without an error
-and does something its user did not choose.
-
-Refusing costs the user one step, and [`mind-the-diff`](mind-the-diff.md) makes that step cheap: the refusal names an
-upgrade file, and its entries tell an agent where to look and what to change.
+Keeping `put` as an alias hides the rename from everyone who still uses it. You have to maintain both names, and the
+next person to copy the script picks up the old one.
 
 ## Examples
 
-Good, a refusal that names the upgrade file:
+### Rename a command
 
-```
-acme: store format 2 is not supported by acme 2.1.0.
-Upgrade it with .releasetools/mind-the-diff/2.0.0.md.
-```
+You remove `put` in `acme` 2.0.0. The command parser still recognizes `put` so it can print a useful error and exit
+before it reads from stdin.
 
-Good, a key whose meaning changed takes a new name. In `acme` 1.x, `policy.relax` could turn a user's setting off. The
-key that replaces it in 2.0.0 cannot, and is named `policy.floor`. `acme` 2.0.0 refuses a file that still sets
-`policy.relax`.
-
-Bad, an alias kept for the old name. Nobody finds out that the name changed, and the alias never leaves:
-
-```go
-if v, ok := env["ACME_CONFIG_DIR"]; ok { // deprecated, use ACME_TRUST_FILE
+```text
+acme: Version 2.0.0 removed 'acme put'. Use 'acme store' instead.
+See .releasetools/mind-the-diff/2.0.0.md in the acme repository.
 ```
 
-Bad, a file converted while it is read. The command was a check, and the file it checked is now different:
+Even if the CI job runs 2.3.0, the error points to 2.0.0. That release's [upgrade file](mind-the-diff.md) shows how to
+find and update the other scripts that call `acme put`.
 
-```
-acme: warning: store "team.store" uses format 2, upgraded to format 3
-```
+To help users update those scripts, include a
+[prompt they can paste into a coding agent](mind-the-diff.md#help-users-fix-an-upgrade-failure).
+
+To test the old command, run `acme put` with a sample value. Check that the command exits with an error and prints the
+path to the upgrade file. Verify that it stored nothing.
+
+### Remove a setting
+
+You remove the `sort` setting. Now `acme` always lists builds in alphabetical order.
+
+- The config reader can ignore `sort: name` because deleting that line changes nothing.
+- It rejects `sort: newest` and points to the upgrade file. Otherwise, a script that deploys the first build in the list
+  could deploy the wrong one.
+
+If you change what a setting means, give it a new name so your config reader can flag the old one.
+
+### Retire a file format
+
+A user runs `acme check team.store`. The reader rejects the old format and points to the upgrade file. If `check`
+quietly converted `team.store`, teammates running the older version might no longer be able to open it.
+
+For files users can't safely edit by hand, the upgrade instructions name a separate conversion command and the
+[exact release](immutable-tag.md) that provides it. Later releases can drop that command.
+
+Give the file a format version from the start. Even the first release can then reject a newer format it doesn't
+recognize.
 
 ## Notes
 
-Data that nobody can edit by hand still needs code to convert it. That code is one command in one release, and the
-upgrade entry names the release. Later releases need not carry the command. [`immutable-tag`](immutable-tag.md) is what
-keeps the named release available.
+If only the output changes, the command is still valid. A [notice](mind-the-diff.md#flag-a-change-that-needs-review)
+tells users which scripts to review.
 
-A file that outlives the release that wrote it carries a version marker, and a release refuses a marker it does not
-know. The marker is what makes an older release fail cleanly on a newer file, so it has to ship before the first break
-that relies on it.
+You can remove support in one release. To warn users earlier, use the `deprecate` change type.
 
-Some breaks cannot be refused, because the input is still valid and only its effect changed. For those, the entry's
-detect step is the only signal, which is why a changed meaning takes a new name wherever a new name is possible.
+Use this convention when users can update all their scripts together. If another team reads the same files or runs a
+service on a different release schedule, keep the versions compatible until that team can upgrade. Name the other
+readers under `Ask first` in the upgrade file.
 
-A project that follows this needs no deprecation release before a removal. The `deprecate` type stays available to a
-project that wants to give notice.
-
-This convention fits software whose every consumer upgrades together with the person who runs it. A protocol between
-services deployed separately, or a file that other people read with older releases, has a second party on its own
-schedule. A project keeps the compatibility that such a surface needs, and the entry names the second party under Ask
-first.
-
-What a refusal has to say, and what a release may still read, are in [FORMAT.md](../FORMAT.md#upgrade-files).
+[FORMAT.md](../FORMAT.md#upgrade-files) gives the rules for rejecting old input.

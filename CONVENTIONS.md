@@ -9,8 +9,8 @@ One line per convention. Each name links to its full entry.
 | [`semver-versions`](conventions/semver-versions.md)               | Every released version is a semantic version, and the version a release declares is the version its tag names.                    | active |
 | [`bump-from-type`](conventions/bump-from-type.md)                 | The part of the version that increments follows from the types of the changes being released.                                     | active |
 | [`breaking-says-how`](conventions/breaking-says-how.md)           | A breaking change says what to do instead, in a `BREAKING CHANGE:` footer, and the release notes lead with it.                    | draft  |
-| [`mind-the-diff`](conventions/mind-the-diff.md)                   | A release with a breaking change ships an upgrade file: where to look, how to detect it, what to change, how to verify.           | draft  |
-| [`breaking-refuses-old`](conventions/breaking-refuses-old.md)     | After a breaking change, a release refuses the replaced input and names the upgrade file; no second path stays in the code.       | draft  |
+| [`mind-the-diff`](conventions/mind-the-diff.md)                   | A breaking release includes a guide that shows users and their coding agents how to find and fix affected code.                   | draft  |
+| [`breaking-refuses-old`](conventions/breaking-refuses-old.md)     | When users try a command or setting the tool no longer supports, it stops and points them to the upgrade file.                    | draft  |
 | [`changelog-per-change`](conventions/changelog-per-change.md)     | Every change a reader can observe writes its own changelog entry, in the change that makes it.                                    | active |
 | [`declared-plugins`](conventions/declared-plugins.md)             | A repository names the agent plugins its release workflow expects, in the place the agent already reads.                          | draft  |
 | [`backport-tag`](conventions/backport-tag.md)                     | A release older than the newest one is published under a mutable tag naming its line, and never under the one that means newest.  | draft  |
