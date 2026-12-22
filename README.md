@@ -99,5 +99,6 @@ points a release tool can invoke; it does not model schedules or upstream workfl
 - [guides/](guides/) — prose nothing checks: [writing a release note](guides/release-notes.md), running a repository
 - [AGENTS.md](AGENTS.md) — how to add a convention
 - [templates/](templates/) — the file a new convention starts from
-- [scripts/](scripts/) — this repository's own checks, which `npm run lint` runs
+- [scripts/](scripts/) — this repository's own checks: `npm run lint` runs them all but the check of external URLs,
+  which runs weekly
 - [CHANGELOG.md](CHANGELOG.md) — dated changes to this repository

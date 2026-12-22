@@ -54,6 +54,14 @@ test('reports each broken link with its line', () => {
   });
 });
 
+test('reports a lone label that nothing defines', () => {
+  const page = ['---', 'list: [a, b]', '---', '[one], [none] and [two]: text', '', '[one]: other.md'];
+  assert.deepEqual(run(page.join('\n')), {
+    status: 1,
+    broken: ['4 [none] is not defined', '4 [two] is not defined'],
+  });
+});
+
 test('ignores code, footnotes and task boxes', () => {
   const page = [
     '```text',
@@ -61,7 +69,17 @@ test('ignores code, footnotes and task boxes', () => {
     '[x]: gone.md',
     '```',
     '`[a][none]` and `m[0][1]`',
-    '- [ ] todo',
+    '````markdown',
+    '```text',
+    '[none]',
+    '```',
+    '[none]',
+    '````',
+    '- [ ] todo[^1]',
+    '- [x] done',
+    '> [!NOTE]',
+    '',
+    '\\[none] and [![alt](other.md)](other.md)',
     '',
     '[^1]: note',
   ];
