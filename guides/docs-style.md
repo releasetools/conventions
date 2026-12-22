@@ -6,8 +6,8 @@ Fence every code block with its language. Shell blocks carry no `$` prompt, and 
 
 Dates are `YYYY-MM-DD`.
 
-Links within a directory are relative. Links elsewhere in the repository start at its root. Reference-style links keep
-the prose readable when a URL is long.
+Links to files in the same repository are relative to the file that holds them, such as `../FORMAT.md`. Reference-style
+links keep the prose readable when a URL is long.
 
 Tables are for data with two dimensions. One dimension is a list.
 
