@@ -4,6 +4,10 @@ Dated entries, newest first.
 
 ## 2026-12-22
 
+- `release_tag_by` moves to `release:` in `.releasetools.yaml`, from the `[releasetools]` table of `.toolfile`. A tool
+  that creates tags refuses a root `.toolfile` that still holds that table.
+- `release_tag_by: user` is no permission by itself. A tool that tags under it also needs the user's approval for that
+  checkout, in a file outside the repository.
 - [`mind-the-diff`](conventions/mind-the-diff.md) gives each project a README with its first upgrade entry. CLI errors
   can point to the GitHub directory where users and coding agents can read the guide.
 - [`breaking-refuses-old`](conventions/breaking-refuses-old.md) shows how to report a removed command and when a tool

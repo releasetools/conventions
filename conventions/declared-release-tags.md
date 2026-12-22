@@ -30,14 +30,9 @@ projects:
     tag: '{project}/v{version}'
 release:
   trigger: tag
+  release_tag_by: user
 conventions:
   except: [tag-version-to-release]
-```
-
-```toml
-# .toolfile
-[releasetools]
-release_tag_by = "user"
 ```
 
 Good, a repository sets no `release_tag_by`, so a version bump waits for a separate release request:
@@ -54,13 +49,9 @@ Good, a requested dispatch starts the publication workflow, which creates the ta
 release:
   trigger: dispatch
   publish: publish.yml
+  release_tag_by: github
 conventions:
   except: [tag-version-to-release]
-```
-
-```toml
-[releasetools]
-release_tag_by = "github"
 ```
 
 Bad, a tool that reads `tag: '{project}/v{version}'` as permission to publish. The template supplies a name, and
