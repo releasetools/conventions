@@ -70,7 +70,9 @@ written as before.
 Publishing them:
 
 1. A project keeps its upgrade files in `.releasetools/mind-the-diff/`, in the project's own directory. The name is
-   fixed, so a reader finds the directory without reading any configuration.
+   fixed, so a reader finds the directory without reading any configuration. When a tool writes a project's first
+   upgrade entry, it MUST add the agent prompt to `README.md` in this directory. It MUST preserve existing project notes
+   and avoid duplicating the prompt. Readers MUST skip that exact filename when they scan for upgrade entries.
 2. A release that contains a change marked breaking MUST carry `.releasetools/mind-the-diff/<version>.md`, where
    `<version>` is the version the release declares, with no leading `v`. A release that contains none carries no file
    for its version.
@@ -86,7 +88,11 @@ Publishing them:
 7. Generated release notes for a release that has an upgrade file MUST link the file on the release branch, where rule 5
    keeps it and a correction reaches the link. A tag on a built tree does not carry the file.
 8. Software that refuses input which an earlier release accepted SHOULD name the upgrade file's version in its message.
-   It SHOULD NOT name an entry's id, because rule 10 lets the id change after the release.
+   It SHOULD NOT name an entry's id, because rule 10 lets the id change after the release. A message that offers an
+   [agent prompt](conventions/mind-the-diff.md#help-users-fix-an-upgrade-failure) MUST give a human-readable fix and
+   identify the tool, installed version, failure and release filename without exposing secrets. The prompt MUST point to
+   the directory that displays the project's `README.md` or to that file directly. The project MAY host them on its
+   documentation site or ship them with the tool.
 
 The file:
 
@@ -126,59 +132,43 @@ The file:
 18. An entry MUST NOT ask for a credential. Its commands MUST NOT download or install anything except a release of the
     project.
 
-Reading them. These rules bind a tool or an agent that reads a project's upgrade files for a person who uses the
-project. It **checks** before the person takes a newer release, to report what that release breaks for them. It
-**heals** after they took one, to change the places that the release broke:
+A reader chooses how to inspect a project. These rules define which guidance applies and when a fix is safe to make.
 
-19. It MUST establish an upper version: the version the person would take, when it checks, and the version they have,
-    when it heals. A check that names no version takes the project's newest release that is not a pre-release. It MUST
-    ask for an upper version it cannot establish. It SHOULD establish a lower version: the version the person has, when
-    it checks, and the version they had before, when it heals. It MUST NOT guess a lower version, and MAY go without
-    one. The files of a repository were last brought to a version that the software on the same machine does not show.
-20. It MUST take the project's repository from the person, or from a record that names it, such as a package's manifest,
-    a package manager's record or a clone's remote. It MUST NOT follow an upgrade file from a repository it guessed. It
-    MUST read `.releasetools/mind-the-diff/` in that repository, at the release commit of one of the project's exact
-    version tags, found as [Versions and tags](#versions-and-tags) says. It MUST NOT read the directory from an
-    unreleased branch, and a built artifact is not required to carry it. It SHOULD read the newest release that is not a
-    pre-release, which holds every correction, or the upper version's own release when that one is newer.
-21. It MUST select the files whose version is not greater than the upper version and, when it has a lower version,
-    greater than that one, compared by semantic version rules. With no lower version it selects every file up to the
-    upper version, and MUST say so. It MUST take the files in ascending order, and the entries of a file in the order
-    the file gives them.
-22. It MUST read the prose under the title of each selected file. It MUST run the `Detect` of every selected entry over
-    the places that the entry's `Where` names, before it changes anything. A `Detect` that needs a release the person
-    does not have MUST be reported as not run, and a check MUST NOT install a release to run one. It MUST then show the
-    person what it found, and what `Change` does to each place found. For a notice it shows what `Review` says, and
-    calls each place found a place to review, since `Detect` cannot tell whether the place is affected.
-23. A check ends there: it MUST NOT run a `Change`. When it heals, it MUST NOT run a `Change` on a place that `Detect`
-    did not find, and MUST NOT change anything that `Where` does not name. A notice has no `Change`: it MUST NOT alter a
-    place that a notice found until the person has seen that place and asked for the alteration.
-24. It MUST stop for the person's answer on each item under `Ask first`. With no lower version, it MUST also wait for
-    the person to confirm what it showed before the first `Change`, since an old entry can find a place that a later
-    release introduced.
-25. It MUST run `Verify` after each `Change`. When `Verify` fails it MUST stop and report the failure.
-26. It MUST end with a report of what it changed, what `Detect` found that it left alone, what it could not check, and
-    what waits for a person. The places a notice found wait for a person on every run that selects the notice, since
-    nothing records that somebody reviewed one, and the report MUST say so. It MUST NOT report that nothing breaks for a
-    project with no upgrade files, or for releases older than the project's oldest upgrade file: neither says anything
-    about its breaking changes.
+19. The target is the installed version for a failure or the proposed version for a planned upgrade. The reader MUST
+    establish the target. It MUST NOT guess a previous version.
+20. The reader MUST use a source that the user or the tool identifies. For a repository, it MUST use an exact release
+    tag and its [release commit](#versions-and-tags). For a specific error, it MUST read the guide in `README.md` and
+    the named release file in the same directory. It MUST NOT use an unreleased file or a file newer than the target.
+21. For one failure, the reader MUST match the error to the relevant entry and check that the title matches the release
+    filename. For a range, it MUST consider releases after the previous version through the target in semantic version
+    order. For a range with no known starting version, it MUST consider all available releases through the target and
+    say so.
+22. The reader MUST respect file-wide instructions and check the locations in `Where` with `Detect` before making
+    changes. A check before an upgrade MUST leave the project unchanged. A reader MUST NOT install a release to run a
+    check.
+23. A fix MUST stay within the user's request and the locations where `Detect` confirms the problem. A `Review` notice
+    MUST identify callers for inspection. Only the user's explicit request authorizes an edit to a caller.
+24. The reader MUST explain proposed changes and wait for answers to `Ask first`. When responding to an error or working
+    without a previous version, it MUST wait for approval before editing.
+25. The reader MUST run `Verify` after each change and stop if verification fails.
+26. The reader MUST report changes, outstanding questions, notices and checks it could not run. Missing upgrade files
+    MUST NOT count as evidence that an upgrade is safe.
 
-Refusing what a break replaced. These rules bind a project that follows
-[`breaking-refuses-old`](conventions/breaking-refuses-old.md):
+Projects that follow [`breaking-refuses-old`](conventions/breaking-refuses-old.md) apply rules 27 to 31. Rules 27 and 28
+do not apply to notices because the input remains valid.
 
-27. From the release an entry belongs to, the software MUST refuse the input that the entry replaced, such as a format
-    or a name. It MUST NOT accept that input under an alias, and MUST NOT convert it as a side effect of another
-    command. It MAY ignore input whose removal changes no result, such as a setting left at the value that the release
-    now always uses. A notice replaces no input, so this rule and rule 28 do not bind it; rule 31 is how such a project
-    avoids needing one.
-28. The refusal MUST name the upgrade file of the entry, which makes the first sentence of rule 8 a requirement for such
-    a project.
-29. A conversion command that an entry names MAY read the replaced format. The entry names one exact release that
-    carries the command, and no later release is required to carry it.
-30. A format that outlives the release that wrote it MUST carry a version marker. A release MUST refuse a marker it does
-    not know.
-31. A change that gives existing input a new meaning SHOULD give that input a new name, so that rule 27 applies to the
-    old one.
+27. Starting with the release that drops support, the software MUST reject the old input. It MUST NOT accept the old
+    input under an alias. It MUST NOT convert that input as a side effect of another command. It MAY ignore input if
+    removing it leaves every result unchanged. For example, a setting might match the value the software now always
+    uses.
+28. The error message MUST name the upgrade file for the release that dropped support. For these projects, the first
+    sentence of rule 8 is mandatory.
+29. A conversion command MAY read the old format if the upgrade entry names the command and the exact release that
+    provides it. Later releases need not include the command.
+30. If stored data can outlive the release that wrote it, the data format MUST include a version marker. The software
+    MUST reject format versions it does not recognize.
+31. If a project changes what an input means, it SHOULD give that input a new name. Rule 27 then applies to the old
+    name.
 
 ## The block
 
@@ -327,6 +317,7 @@ ignore-files:
   - CHANGELOG.md
   - README.md
   - LICENSE
+  - .releasetools/mind-the-diff/**
 case-sensitive: false
 ```
 
@@ -347,8 +338,8 @@ case-sensitive: false
    knows that manifest's shape.
 10. A directory two groups both name belongs to the first.
 11. A file's edits do not count as its project changing when it is that project's manifest, its changelog, or matched by
-    `ignore-files`, which defaults to `CHANGELOG.md`, `README.md` and `LICENSE` and is replaced rather than extended by
-    what an adopter writes.
+    `ignore-files`. The default list includes `CHANGELOG.md`, `README.md`, `LICENSE` and
+    `.releasetools/mind-the-diff/**`. An explicit list replaces the defaults.
 12. An `ignore-files` pattern matches the end of a path on segment boundaries, and matches without regard to case unless
     `case-sensitive` is true.
 13. A `path`, a `manifest` or a `changelog` that is absolute, or that leaves the repository, MUST fail the run rather
