@@ -8,6 +8,21 @@ Dated entries, newest first.
   can point to the GitHub directory where users and coding agents can read the guide.
 - [`breaking-refuses-old`](conventions/breaking-refuses-old.md) shows how to report a removed command and when a tool
   can safely ignore an obsolete setting.
+- FORMAT increments the minor for a change marked breaking, `remove` included, above `1.0.0` and below it, and no tool
+  derives the major. That is what [`bump-from-type`](conventions/bump-from-type.md) says and what `versions-guard`
+  checks. FORMAT asked for a major before.
+- [`merge-by-pull-request`](conventions/merge-by-pull-request.md) is new: a change reaches the default branch through a
+  pull request, squashed or rebased. It comes out of [`signed-git`](conventions/signed-git.md), which now covers
+  signatures only. A repository that commits straight to its default branch excepts the new convention and can keep
+  signing.
+- `declared-plugins` names the `release` plugin and `/release:write`. The `release-notes` plugin its examples named no
+  longer exists.
+- `delete-on-merge` says when `git branch -d` refuses a squash-merged branch: once its remote branch is gone.
+- `semver-versions` no longer lists `0.4.2-SNAPSHOT` as an invalid version, because it is a valid one.
+- FORMAT calls the types that need no release note internal, and accepts a commit URL in the `Source-Commit` trailer.
+- Two guides hold steps that conventions carried: [working in worktrees](guides/worktrees.md) and
+  [checking whether a branch has merged](guides/merged-branches.md).
+- The other conventions are reworded for clarity, and every row of the index copies the convention's opening sentence.
 - `mind-the-diff`: an entry's id is a reference and may change. It has a recommended shape,
   `<project>-<part>-<break>-<n>`, and a tool that writes entries generates it. A refusal names the upgrade file and no
   longer the id.

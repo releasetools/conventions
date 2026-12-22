@@ -7,17 +7,17 @@ superseded_by: null
 
 # declared-plugins
 
-A repository names the agent plugins its release workflow expects, in the place the agent already reads.
+A repository names the agent plugins its releases need in the settings file its agents read, such as
+`.claude/settings.json`.
 
 ## Why
 
 These conventions describe work somebody has to do: draft the note for a change, carry it through the merge, collate a
-release from the notes that arrived. An agent that shows up without the plugin that does one of those steps does it by
-hand, differently each time, or skips it and nobody notices until the release is empty.
+release from the notes. An agent without the plugin for one of those steps does the step by hand, differently each time,
+or skips it, and nobody notices until the release is empty.
 
-Declaring them makes the toolchain part of the repository rather than part of whoever happens to be working on it. A
-contributor whose client reads the declaration is offered the install; one whose client does not still has a list to
-read.
+A declaration in the repository reaches everybody who works on it. A contributor whose client reads the declaration is
+offered the install, and anyone else has a list to read.
 
 ## Examples
 
@@ -26,7 +26,7 @@ Good, `.claude/settings.json` in the repository:
 ```json
 {
   "enabledPlugins": {
-    "release-notes@release-tools": true
+    "release@release-tools": true
   },
   "extraKnownMarketplaces": {
     "release-tools": {
@@ -39,11 +39,10 @@ Good, `.claude/settings.json` in the repository:
 Good, in CONTRIBUTING.md, for a reader whose client is something else:
 
 ```markdown
-Release notes are drafted with `/release-notes:write`, from the `release-notes` plugin in the `release-tools`
-marketplace.
+Release notes are drafted with `/release:write`, from the `release` plugin in the `release-tools` marketplace.
 ```
 
-Bad:
+Bad, a sentence that names neither the plugin nor where to get it:
 
 ```markdown
 Use the release notes plugin.
@@ -51,15 +50,15 @@ Use the release notes plugin.
 
 ## Notes
 
-The commands that declare them:
+These commands write the declaration:
 
 ```shell
 claude plugin marketplace add releasetools/agent-plugins --scope project
-claude plugin install release-notes@release-tools --scope project
+claude plugin install release@release-tools --scope project
 ```
 
-`--scope project` is what writes the repository's `.claude/settings.json` rather than the person's own configuration.
-The client writes it: a script editing somebody's settings by hand gets the merge wrong on the day it matters.
+`--scope project` writes the repository's `.claude/settings.json` instead of the person's own configuration. Let the
+client write the file, because a script has to merge its change into settings that are already there.
 
-A plugin that only one person uses does not belong here. What belongs is the one a step of the release depends on, where
-doing it by hand gives a different answer.
+Declare only the plugins that a release step depends on. A plugin that one person likes to use belongs in that person's
+own settings.

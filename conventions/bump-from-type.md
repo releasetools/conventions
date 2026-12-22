@@ -8,96 +8,79 @@ superseded_by: null
 
 # bump-from-type
 
-The part of the version that increments follows from the types of the changes being released, not from anybody's
-judgement at release time.
+The types of the released changes decide between a minor and a patch; a person decides when to increment the major.
 
 ## Why
 
-"Is this a minor or a patch" asked at release time is asked about a range of changes nobody remembers individually, by
-somebody comparing the size of the diff to the size of the number. The answer drifts, and it drifts in one direction:
-whatever sounds like a smaller claim than the author wants to make.
+At release time, "is this a minor or a patch" is a question about a range of changes that nobody remembers one by one.
+People answer it by the size of the diff, and they tend to pick whichever number makes the smaller claim.
 
-Asked per change, at the moment it is written, it is not a judgement about size at all. It is one question with one
-answer: can somebody's working setup stop working. That question has already been answered by the time the type is
-chosen, so the release arithmetic is arithmetic.
+The author of each change already answered a simpler question when they chose its type: is this a new ability, a fix, or
+something no user can observe? A tool can work out the number from those answers.
 
-## The mapping
+## The types
 
-| type                                                        | what it means                                       | version | changelog  |
-| ----------------------------------------------------------- | --------------------------------------------------- | ------- | ---------- |
-| `feat`                                                      | something a user can now do                         | minor   | Added      |
-| `fix`                                                       | something that was wrong for a user is not any more | patch   | Fixed      |
-| `perf`                                                      | same result, materially faster or smaller           | patch   | Changed    |
-| `deprecate`                                                 | still works, and is announced for removal           | minor   | Deprecated |
-| `remove`                                                    | gone. Always breaking                               | minor   | Removed    |
-| `security`                                                  | a vulnerability is closed                           | patch   | Security   |
-| `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style` | nothing a user can observe                          | none    | none       |
+| type                                                        | what it means                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| `feat`                                                      | a user can do something new                                   |
+| `fix`                                                       | something that was wrong for a user is right                  |
+| `perf`                                                      | the same result, materially faster or smaller                 |
+| `deprecate`                                                 | something still works, and is announced for removal           |
+| `remove`                                                    | something is gone, which is always breaking                   |
+| `security`                                                  | a vulnerability is closed                                     |
+| `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style` | an internal change: a user of the software sees no difference |
 
-Any type marked breaking, by a `!` after the type or a `BREAKING CHANGE:` footer, increments the minor whatever the
-table says. It still owes a reader what to do instead, which is [`breaking-says-how`](breaking-says-how.md): what
-changes here is the number, not the obligation.
+The last row holds the **internal types**. [FORMAT.md](../FORMAT.md#types) gives the increment and the changelog section
+for each type.
 
-The version being released increments by the largest of the changes in the range: one `feat` among forty `fix`es is a
-minor, and so is one breaking change among anything. Nothing in the range increments the major.
+A change marked breaking increments the minor, whatever its type. [`breaking-says-how`](breaking-says-how.md) covers
+what else it owes its users.
 
-## The major is asked for
+A release increments by the largest increment in its range. One `feat` among forty `fix`es is a minor.
 
-Nothing derives the major. A tool computes the minor or the patch from the types in the range and stops there, and a
-release that increments the major does it because a person said to, asked in as many words and answering in as many
-words.
+## Who decides the major
 
-That is the one place where "how big is this" is the right question, and the only person who can answer it is whoever
-knows what the release is for. A rename, a protocol nobody's old client speaks, a support line ending: none of those
-follow from a commit subject, and a rule that inferred them would be inferring what it cannot see.
+No tool derives the major. A release increments it when a person asks for that.
 
-So the arithmetic is the same either side of `1.0.0`, and `0.y.z` is not a special case. A `feat` and a breaking change
-both move the minor, everything else moves the patch, and the major moves when somebody says so.
+A renamed product, a protocol that old clients cannot speak and the end of a support line can each justify a major. A
+commit subject shows none of them, so a person who knows what the release is for has to decide. The rule is the same
+before and after `1.0.0`.
 
-What that costs is real. Above `1.0.0`, `^1.2.0` in somebody's manifest resolves across a break, which is not what
-Semantic Versioning promises a caret means. It is paid on purpose: the alternative is a major that moves on the
-arithmetic of a commit subject and says less every time it does.
+This has a cost. Above `1.0.0`, `^1.2.0` in a manifest resolves across a break, which Semantic Versioning promises it
+will not do. The convention accepts that cost so that a major always marks a decision somebody made.
 
 ## Examples
 
-Good — a range of `fix` and `docs` releases a patch:
+Good, a range of `fix` and `docs` releases a patch, `0.2.0` to `0.2.1`:
 
-```
+```text
 fix: refuse a base ref git cannot reach
 docs: say which manifest kinds are read
 ```
 
-`0.2.0` → `0.2.1`
+Good, one `feat` in the range releases a minor, `0.2.0` to `0.3.0`:
 
-Good — one `feat` in the range releases a minor:
-
-```
+```text
 fix: refuse a base ref git cannot reach
 feat(changelog-section): hand a version's section to the release
 ```
 
-`0.2.0` → `0.3.0`
+Good, a breaking change releases a minor, `0.2.0` to `0.3.0` and `1.2.0` to `1.3.0`:
 
-Good — a breaking change releases a minor, whatever the leading digit is:
-
-```
+```text
 feat(cli)!: git::version_tag prints the tag with its v
 ```
 
-`0.2.0` → `0.3.0`, and `1.2.0` → `1.3.0`
+Good, a person asks for a major, `1.7.3` to `2.0.0`:
 
-Good — a major, because somebody was asked and answered:
-
+```text
+Tool:   The CLI is renamed and the old name is gone. Release this as 2.0.0?
+Person: Yes, release 2.0.0.
 ```
-The CLI is renamed and the old name is gone. Release this as 2.0.0?
-```
 
-`1.7.3` → `2.0.0`
+Bad, a tool that releases `2.0.0` because it found a `!` in the range.
 
 ## Notes
 
-A release containing only types that observe nothing still happens, and still gets a version and an entry. "Neither
-action changed" is a true thing to publish, and is better than a release nobody can account for. It increments the
-patch.
-
-Which types exist and what a tool does with an unknown one is in [FORMAT.md](../FORMAT.md). What a breaking change owes
-its reader beyond the version is in [breaking-says-how](breaking-says-how.md).
+A release that contains only internal types increments the patch, and still gets a version and a changelog entry. An
+entry such as "Neither action changed" tells people why the release exists.

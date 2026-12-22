@@ -11,7 +11,8 @@ The subject carries a Conventional Commits type, which is what decides the versi
 [`typed-change`](../conventions/typed-change.md).
 
 The description says what changed and who it affects. It carries the `release-note` block; see
-[FORMAT.md](../FORMAT.md).
+[FORMAT.md](../FORMAT.md#the-block). Edit a generated draft to remove stock AI phrasing and claims the diff does not
+support.
 
 Tests come with the change. A pull request that alters behaviour and touches no test is unfinished.
 

@@ -12,19 +12,19 @@ it.
 
 ## Why
 
-An agent that finds nothing describes the project from whatever it happens to read: a README written for somebody who
-already knows what the project is, a directory listing, a test. `context7.json` is where a repository says what it is,
-what its commands do, and what an agent should repeat, in the shape the tool that indexes it expects.
+An agent that finds no description of a project makes one from whatever it happens to read: a directory listing, a test,
+or a README written for somebody who already knows the project. Context7 is an index that agents query for
+documentation, and it reads `context7.json`. That file is where a repository says what it is, what its commands do and
+what an agent should repeat.
 
-`llms.txt` answers a different problem. A site buries its content in navigation, scripts and markup, and one markdown
-file at its root saves an agent from extracting it. A repository of markdown buries nothing, so a repository with no
-site owes no `llms.txt`: it would be a second index of files the README already lists, kept in step by hand.
+`llms.txt` is for websites. A site buries its content in navigation, scripts and markup, and one markdown file at its
+root saves an agent from extracting it. A repository with no site needs no `llms.txt`: it would be a second index of
+files the README already lists, kept in step by hand.
 
 ## Examples
 
-Good, a `context7.json` at the root. Context7 reads it the way a crawler reads `robots.txt`, its fields are in the
-[library owners guide](https://context7.com/docs/library-owners), and
-[adding a library](https://context7.com/docs/adding-libraries) is how a repository gets indexed:
+Good, a `context7.json` at the root. The [library owners guide](https://context7.com/docs/library-owners) lists its
+fields:
 
 ```json
 {
@@ -46,9 +46,8 @@ Bad, an `llms.txt` in a repository with no site, listing the files the README li
 
 ## Notes
 
-Committing `context7.json` steers an index rather than joining one. A public repository is indexed whether the file is
-there or not, and what it controls is where the crawler looks and what an agent repeats. Joining is a form, which
-[adding a library](https://context7.com/docs/adding-libraries) describes.
+Committing `context7.json` does not add the repository to Context7. Submitting the repository's URL does, as
+[adding a library](https://context7.com/docs/adding-libraries) describes. The file controls where Context7 looks and
+what it tells agents.
 
-`.claude/settings.json` is a file an agent reads too. What goes in it is [`declared-plugins`](declared-plugins.md)
-rather than this.
+Agents read `.claude/settings.json` too. [`declared-plugins`](declared-plugins.md) covers what goes in it.

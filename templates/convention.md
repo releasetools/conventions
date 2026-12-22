@@ -16,11 +16,11 @@ user-facing change", not "a release note MUST name the user-facing change".>
 
 ## Examples
 
-Good:
+Good, <what the example shows>:
 
 <example>
 
-Bad:
+Bad, <what is wrong with it>:
 
 <example>
 

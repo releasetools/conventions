@@ -5,7 +5,8 @@
 ## Adding a convention
 
 Copy [templates/convention.md](templates/convention.md) to `conventions/<name>.md`, fill in the front matter and every
-section, and add a row to [CONVENTIONS.md](CONVENTIONS.md) in the same change.
+section, and add a row to [CONVENTIONS.md](CONVENTIONS.md) in the same change. The row copies the convention's opening
+sentence word for word.
 
 Names are permanent, lowercase and hyphenated, and describe the practice rather than its rationale: `note-or-none`, not
 `because-users-read-them`. A convention whose meaning changes gets a new name. The old file stays, its `status` becomes
@@ -28,6 +29,6 @@ names the user-facing change", not "a release note MUST name the user-facing cha
 The markdown mechanics, down to the rule against repeating what another file says, are in
 [guides/docs-style.md](guides/docs-style.md).
 
-Every change a reader can observe adds its own entry to [CHANGELOG.md](CHANGELOG.md), under today's date, which is what
-[`changelog-per-change`](conventions/changelog-per-change.md) asks of a repository that adopts it. One that observes
-nothing writes no entry, and declares `NONE` in its description.
+Every change a user of these conventions can observe adds its own entry to [CHANGELOG.md](CHANGELOG.md), under today's
+date, which is what [`changelog-per-change`](conventions/changelog-per-change.md) asks of a repository that adopts it.
+An internal change writes no entry, and declares `NONE` in its description.

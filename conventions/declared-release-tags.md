@@ -20,7 +20,7 @@ reader infer it from the repository's directory layout or the contents of a pull
 
 ## Examples
 
-A plugin repository records versions after their reviews merge. The user's machine signs each tag:
+Good, a plugin repository releases when a version bump merges, and the user's machine signs each tag:
 
 ```yaml
 # .releasetools.yaml
@@ -40,7 +40,7 @@ conventions:
 release_tag_by = "user"
 ```
 
-A version bump waits for a separate release request when the repository sets no `release_tag_by`:
+Good, a repository sets no `release_tag_by`, so a version bump waits for a separate release request:
 
 ```yaml
 release:
@@ -48,7 +48,7 @@ release:
   publish: release.yml
 ```
 
-A requested dispatch lets the publication workflow create the tag with GitHub's credentials:
+Good, a requested dispatch starts the publication workflow, which creates the tag with GitHub's credentials:
 
 ```yaml
 release:
@@ -63,15 +63,15 @@ conventions:
 release_tag_by = "github"
 ```
 
-Treating `tag: '{project}/v{version}'` as permission to publish is incorrect: the template supplies a name, while
-`release_tag_by` supplies the owner.
+Bad, a tool that reads `tag: '{project}/v{version}'` as permission to publish. The template supplies a name, and
+`release_tag_by` says who creates the tag.
 
 ## Notes
 
 [FORMAT.md](../FORMAT.md#tag-templates) defines templates and [release tagging](../FORMAT.md#release-tagging) defines
-ownership, exact commit selection, and retry behavior. The existing
-[`tag-version-to-release`](tag-version-to-release.md) convention still describes repositories whose release starts with
-a maintainer's tag push. A repository that releases on merge or delegates tagging to CI excepts that convention.
+ownership, exact commit selection, and retry behaviour.
 
-The setting is a contract for tools that implement it. A reader that does not support `release_tag_by` needs an update
-before the repository adopts it.
+[`tag-version-to-release`](tag-version-to-release.md) describes repositories whose release starts with a maintainer's
+tag push. A repository that releases on merge or delegates tagging to CI excepts that convention.
+
+`release_tag_by` works only with tools that read it. Update those tools before setting it in a repository.

@@ -8,18 +8,18 @@ superseded_by: null
 
 # changelog-per-change
 
-Every change a reader can observe writes its own changelog entry, in the change that makes it.
+Every change a user can observe includes its own changelog entry.
 
 ## Why
 
-Written at release time, the entry is written by whoever cut the release, from a diff, about work they may not have
-done. What comes out is the diff restated: "fixed worktree handling", which tells nobody whether it happened to them.
+An entry written at release time comes from whoever cut the release, working from a diff of something they may not have
+written. The result restates the diff: "fixed worktree handling" does not tell a user whether the bug was theirs.
 
-Written in the change, it is written by the person who was there, while they still know why. The reason not to take the
-obvious approach is in their head that day and nowhere else, and no later reader recovers it from the patch.
+The author of the change still knows why it was made and which obvious approach was rejected. No later reader can
+recover that from the patch.
 
-It also stops a release being a writing session. Twenty changes batched into one version is twenty entries somebody has
-to reconstruct in an afternoon, and the ones that get dropped are the ones that were hard to describe.
+Entries written per change also keep a release short. Twenty changes batched into one version are twenty entries to
+reconstruct in an afternoon, and the ones that get dropped are the ones that were hard to describe.
 
 ## Examples
 
@@ -42,22 +42,21 @@ Bad, the same change described by somebody reading it back later:
 Fixed worktree handling.
 ```
 
-Bad, in that there is nothing to read at all:
+Bad, a comparison link and no entry:
 
-```
+```text
 Compare: v0.4.1...v0.4.2
 ```
 
 ## Notes
 
-The entry lands in the section naming the version that change claims, which is a version that moved, because a change a
-reader can observe moves one. So the check is the same either way: a project that changed carries a section for the
-version it now declares.
+The entry goes in the section for the version that the change claims. A change a user can observe increments the
+version, so `changelog-guard` looks for a section that names the version the manifest declares.
 
-A project that keeps no changelog owes no entry, and a repository declares which projects keep one.
+A project that keeps no changelog owes no entry. `.releasetools.yaml` declares which projects keep one.
 
-A change that observes nothing writes nothing here, which is the same test the [`release-note` block](note-or-none.md)
-applies. The block is what one change declares about itself; the changelog is where the project's changes accumulate.
+An internal change writes no entry, by the same test that the [`release-note` block](note-or-none.md) applies. The block
+is what one change declares about itself, and the changelog collects the changes of a whole project.
 
-The shape of a section, its heading and its ordering are in [FORMAT.md](../FORMAT.md). What a good entry says is in the
-[release notes guide](../guides/release-notes.md).
+[FORMAT.md](../FORMAT.md#the-changelog) gives the shape and order of the sections. The
+[release notes guide](../guides/release-notes.md) says what makes a good entry.
