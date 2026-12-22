@@ -12,6 +12,6 @@
     "A repository switches a convention off by naming it under `conventions.except` in `.releasetools.yaml` at its root, which is the file every releasetools tool reads.",
     "A version tag names the commit its release was cut from, or a built commit whose `Source-Commit` trailer names it. `release.trigger` in `.releasetools.yaml` says whether pushing the tag or dispatching the publish workflow starts a release.",
     "An exact version tag is never moved once published; a broken release is superseded by the next version. A repository that re-publishes under the same tag excepts `immutable-tag` in `.releasetools.yaml`.",
-    "[releasetools] release_tag_by in the repository's root .toolfile says who creates a release tag: user (the user's machine, which may tag once the version bump merges), github (a workflow with GitHub's credentials) or ci (a CI job after the merge). Unset, a merge alone does not authorize publication. Templates only name tags; release.trigger selects publication mechanics."
+    "release.release_tag_by in .releasetools.yaml says who creates a release tag: user (the user's machine, which may tag once the version bump merges), github (a workflow with GitHub's credentials) or ci (a CI job after the merge). Unset, a merge alone does not authorize publication. Templates only name tags; release.trigger selects publication mechanics."
   ]
 }

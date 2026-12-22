@@ -28,10 +28,10 @@ To say which ones you skip, name them there too, and in `conventions.except` whe
 
 ## Release tags
 
-The [tag template](FORMAT.md#tag-templates) names a release; [`release_tag_by`](FORMAT.md#release-tagging), in the
-repository's `.toolfile`, says who creates the tag. A version change alone does not authorize publication. These keys
-describe the contract for implementing tools; update configuration readers and release tools before adopting them. The
-[`declared-release-tags`](conventions/declared-release-tags.md) convention gives configuration examples.
+The [tag template](FORMAT.md#tag-templates) names a release; [`release_tag_by`](FORMAT.md#release-tagging), under
+`release` in `.releasetools.yaml`, says who creates the tag. A version change alone does not authorize publication.
+These keys describe the contract for implementing tools; update configuration readers and release tools before adopting
+them. The [`declared-release-tags`](conventions/declared-release-tags.md) convention gives configuration examples.
 
 | Release flow                                          | `release_tag_by`     | Action after a review merges                                                   |
 | ----------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------ |

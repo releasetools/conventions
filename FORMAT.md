@@ -365,6 +365,7 @@ release:
   publish: publish.yml
   trigger: tag
   registry: https://registry.example/<name>/{version}
+  release_tag_by: user
 ```
 
 17. `branch` is the branch a release is cut from. Absent, it is the repository's default branch.
@@ -434,19 +435,21 @@ projects:
 
 ## Release tagging
 
-`release_tag_by`, in the `[releasetools]` table of the repository's [`.toolfile`](https://github.com/toolfile/toolfile),
-says who creates a release tag. It accepts `user`, `github` or `ci`. Unset, the repository has no requirement. The
-setting is independent of the project's tag template and of `release.trigger`.
+`release_tag_by`, under `release` in `.releasetools.yaml`, says who creates a release tag. It accepts `user`, `github`
+or `ci`. Unset, the repository has no requirement. The setting is independent of the project's tag template and of
+`release.trigger`.
 
-```toml
-# Settings for developer tools: https://github.com/toolfile/toolfile
-[releasetools]
-release_tag_by = "user"
+```yaml
+release:
+  release_tag_by: user
 ```
 
-1. A tool reads `release_tag_by` from the `.toolfile` at the repository's root, in the commit or tree whose release
-   configuration it pins. A `.toolfile` outside the repository, the user file included, does not set it. A tool MUST
-   refuse a `.releasetools.yaml` that declares `release.tagging`, and name `release_tag_by` in its refusal.
+1. A tool reads `release_tag_by` from the `.releasetools.yaml` at the repository's root, in the commit or tree whose
+   release configuration it pins. A tool MUST refuse a `.releasetools.yaml` that declares `release.tagging`, and name
+   `release_tag_by` in its refusal. A tool that creates tags MUST also refuse a root `.toolfile` that holds a
+   `[releasetools]` table. The value states who creates the tag and is no permission: anyone who lands a change can edit
+   it. A tool that tags under `user` MUST also find the user's approval for that checkout in a file outside the
+   repository, in a directory that the agent running the tool protects.
 2. Under `user`, the user's machine creates the tag, signed with the user's key. Once a review that changes a version
    merges, any tool on that machine MAY create and push the exact tags for the versions that review releases, including
    the tool that shipped the review. The merge MUST be confirmed on `release.branch`, and the version at its merge
