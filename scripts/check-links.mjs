@@ -2,10 +2,12 @@
 /*
  * Check that every relative link in this repository's markdown resolves.
  *
- * Inline links, written [text](target). A target carrying a fragment has that
- * fragment checked against the headings of the file it names. External URLs
- * are not fetched, reference-style links are not read, and a link inside a
- * fenced code block is an example rather than a link.
+ * Inline links, written [text](target), and reference-style links, written
+ * [text][label] with a [label]: target line. A label that nothing defines is
+ * broken. A target carrying a fragment has that fragment checked against the
+ * headings of the file it names. External URLs are not fetched, a lone [label]
+ * is read as plain text, and a link inside code is an example rather than a
+ * link.
  *
  *   node scripts/check-links.mjs
  */
@@ -15,6 +17,9 @@ import path from 'node:path';
 
 const SKIP = new Set(['node_modules', '.git']);
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
+const DEFINITION = /^[ \t>]*\[([^\]^][^\]]*)\]:[ \t]*\n?[ \t]*<?([^\s>]+)/gm;
+const REFERENCE = /\[([^\]]*)\]\[([^\]]*)\]/g;
+const CODE_SPAN = /`(?:[^`\n]|\n(?!\s*\n))+`/g;
 const FENCE = /^\s*(```|~~~)/;
 
 function main(root) {
@@ -44,26 +49,48 @@ function* markdown(dir) {
 }
 
 function check(file) {
+  const text = prose(fs.readFileSync(file, 'utf8'));
+  const definitions = [...text.matchAll(DEFINITION)];
+  const labels = new Set(definitions.map(([, label]) => normal(label)));
   const broken = [];
-  let fenced = false;
-  let number = 0;
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    number += 1;
-    if (FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
+  const report = (match, target, reason) => {
+    if (reason) {
+      const number = text.slice(0, match.index).split('\n').length;
+      broken.push(`${file}:${number} ${target} ${reason}`);
     }
-    if (fenced) {
-      continue;
-    }
-    for (const [, target] of line.matchAll(LINK)) {
-      const reason = why(file, target);
-      if (reason) {
-        broken.push(`${file}:${number} ${target} ${reason}`);
-      }
-    }
+  };
+  for (const match of text.matchAll(LINK)) {
+    report(match, match[1], why(file, match[1]));
+  }
+  for (const match of definitions) {
+    report(match, match[2], why(file, match[2]));
+  }
+  for (const match of text.matchAll(REFERENCE)) {
+    const label = match[2] || match[1];
+    report(match, `[${label}]`, labels.has(normal(label)) ? null : 'is not defined');
   }
   return broken;
+}
+
+/** The text with its code emptied of links, on the same lines. */
+function prose(text) {
+  let fenced = false;
+  return text
+    .split('\n')
+    .map((line) => {
+      if (FENCE.test(line)) {
+        fenced = !fenced;
+        return '';
+      }
+      return fenced ? '' : line;
+    })
+    .join('\n')
+    .replace(CODE_SPAN, (span) => span.replace(/[[\]]/g, ' '));
+}
+
+/** A label as markdown compares it: any case, any run of spaces. */
+function normal(label) {
+  return label.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 /** Why a target does not resolve, or null when it does. */
