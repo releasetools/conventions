@@ -104,11 +104,11 @@ The file:
     | `Change` | What to do to an affected place. A step that has one right result MUST be a command.       |
     | `Verify` | A check that passes only when the change to a place is complete.                           |
 
-    A notice MUST carry `Where`, `Detect` and `Review` instead, in this order, and no other section. A caller that was
-    corrected for such a break is written like one that was not, so no check can meet rule 13. `Review` says what to
-    look at in each place that `Detect` finds, and what a correct caller does there. It quotes what the software gave
-    back before the release and what it gives back from the release on. An entry MUST NOT be a notice where a `Detect`
-    that meets rule 13 can be written.
+    A notice MUST carry `Where`, `Detect` and `Review` instead, in this order, and MUST NOT carry `Change`, `Verify` or
+    `Ask first`. A caller that was corrected for such a break is written like one that was not, so no check can meet
+    rule 13. `Review` says what to look at in each place that `Detect` finds, and what a correct caller does there. It
+    quotes what the software gave back before the release and what it gives back from the release on. An entry MUST NOT
+    be a notice where a `Detect` that meets rule 13 can be written.
 
 13. Where `Change` alters a place, `Detect` MUST find nothing there afterwards. An upgrade file applied twice changes
     nothing the second time.
