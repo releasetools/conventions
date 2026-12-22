@@ -5,6 +5,8 @@ checks these, they carry no stable names to depend on, and they cannot appear in
 
 - [release-notes.md](release-notes.md) — what a good note reads like
 - [pull-requests.md](pull-requests.md) — shaping a change so it can be reviewed
+- [worktrees.md](worktrees.md): starting a change, syncing the main worktree, releasing from it
+- [merged-branches.md](merged-branches.md): checking whether a branch has merged before deleting it
 - [reviewing.md](reviewing.md) — giving and receiving review
 - [issues.md](issues.md) — filing, answering and closing
 - [ai-contributions.md](ai-contributions.md) — disclosure, and who is responsible

@@ -26,7 +26,7 @@ A change's subject line follows [Conventional Commits 1.0.0](https://www.convent
 2. A change MAY carry a scope. In a repository declaring more than one project, the scope MUST be a project's name, and
    is what routes the change's release note to that project.
 3. A `!` before the `:` marks the change breaking.
-4. A tool MUST treat a type it does not recognise as observing nothing, and SHOULD say which type it did not recognise.
+4. A tool MUST treat a type it does not recognise as internal, and SHOULD say which type it did not recognise.
 5. A scope naming one project while the diff touches another is not an error. The scope decides where the note lands,
    since it is what the author declared, and a tool SHOULD report the difference rather than fail the run. A change that
    owes a note to two projects is two changes.
@@ -41,16 +41,18 @@ Under a squash merge the pull request title becomes the subject, so the subject 
 | `fix`                                                       | patch   | Fixed             |
 | `perf`                                                      | patch   | Changed           |
 | `deprecate`                                                 | minor   | Deprecated        |
-| `remove`                                                    | major   | Removed           |
+| `remove`                                                    | minor   | Removed           |
 | `security`                                                  | patch   | Security          |
 | `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style` | none    | none              |
 
+The types in the last row are **internal**: a user of the software observes nothing different.
+
 1. A change of type `remove` MUST be marked breaking.
-2. A change marked breaking MUST increment the major, whatever its type.
-3. Under `0.y.z`, a change that would increment the major MUST increment the minor instead, and every other change MUST
-   increment the patch.
+2. A change marked breaking MUST increment the minor, whatever its type.
+3. A tool MUST NOT derive a major increment from the changes in a range. A release increments the major only when a
+   person asks for it. Rules 2 to 5 are the same before and after `1.0.0`.
 4. A release MUST increment by the largest increment among the changes in its range.
-5. A release whose range contains no change that observes anything MUST still increment the patch.
+5. A release whose range contains only internal types MUST still increment the patch.
 
 ## Breaking changes
 
@@ -192,8 +194,8 @@ batch=true query parameter.
    claims about itself, and a guard reads it there. What a release publishes comes from the changelog, where an entry
    can be rewritten as the version takes shape without reopening a merged change.
 
-A change whose type observes nothing SHOULD declare `NONE` rather than omit the block, so that a missing block is always
-a mistake and never a judgement.
+A change of an internal type SHOULD declare `NONE` rather than omit the block, so that a missing block is always a
+mistake and never a judgement.
 
 ## Versions and tags
 
@@ -216,8 +218,8 @@ a mistake and never a judgement.
    version's section says so.
 8. A release's **release commit** is the commit on the release branch it was cut from, whose manifests and changelog
    declare its version. A version tag MUST name its release commit, or a commit built from it that carries a
-   `Source-Commit:` trailer naming the release commit's full SHA. A floating major names no release, and MAY name a
-   built commit where the exact tags name release commits.
+   `Source-Commit:` trailer naming the release commit's full SHA, as the SHA itself or as the commit's URL in angle
+   brackets. A floating major names no release, and MAY name a built commit where the exact tags name release commits.
 9. A tool finding a tag's release commit MUST take the tagged commit when the release branch contains it, and otherwise
    the commit its `Source-Commit` trailer names. It MAY read a `Workflow-Commit` trailer from a tag that carries no
    `Source-Commit`, which is what tags published before this rule carry. A tag that leads back to neither MUST be
@@ -259,7 +261,7 @@ A tool deciding whether a version was incremented enough:
 
 A project's changelog follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
-1. A change a reader can observe MUST write its entry in the changelog, in the section naming the version that change
+1. A change a user can observe MUST write its entry in the changelog, in the section naming the version that change
    claims, rather than leave it to be reconstructed at release time.
 2. Every released version MUST have a section.
 3. A version's section MUST open with `## <version> - <date>`, the date in ISO 8601.

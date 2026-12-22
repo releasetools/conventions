@@ -7,18 +7,17 @@ superseded_by: null
 
 # docs-with-change
 
-Every change a reader can observe updates the documentation of the behaviour it touches, in the change that makes it.
+Every change a user can observe includes the documentation update for the behaviour it touches.
 
 ## Why
 
-A page describing behaviour a tool no longer has is worse than no page. The reader follows it, the tool disagrees with
-them, and what they learn is that this project's documentation cannot be trusted. That verdict is cheap to earn and
-expensive to reverse, and it carries to every page they have not read yet.
+A page that describes behaviour a tool no longer has misleads the people who follow it. Once the tool disagrees with one
+page, they stop trusting the others too.
 
-Left for afterwards, the update does not happen. Whoever knew what moved has gone on to the next thing, and the surface
-that is now wrong is rarely the one they would think to open: a command table three files away, a guide somebody else
-wrote, a snippet in a quickstart. Landing it in the same change is what puts it in front of a reviewer, who is the only
-other person reading the diff while the reasoning is still available.
+An update left for later tends not to happen, because whoever knew what changed has gone on to the next thing. The page
+that is now wrong is often one they would not think to open: a command table three files away, a guide somebody else
+wrote, a snippet in a quickstart. When the update is in the same change, a reviewer sees both while the reasoning is
+still available.
 
 ## Examples
 
@@ -38,16 +37,15 @@ src/commands/lock.rs   the command
 
 ## Notes
 
-Which surfaces exist is the repository's answer rather than this convention's. A repository names them where its
-contributors already look, and a change updates the ones describing what it did.
+Each repository decides which pages it keeps current, and names them where its contributors already look. A change
+updates the ones that describe what it did.
 
-Documentation in another repository is outside this. A change cannot be atomic across two of them, so a website or a
-handbook that lives elsewhere is its own change, and what carries it there is the release rather than the pull request.
+Documentation in another repository is outside this convention, because one change cannot land in two repositories at
+once. Update a separate website or handbook when the change is released.
 
-The changelog is not documentation of behaviour. It is the record of what moved, and
-[`changelog-per-change`](changelog-per-change.md) is the convention asking for it. Having the files agents read at all
-is [`agent-index`](agent-index.md); this is what keeps them current.
+The changelog records what changed, and [`changelog-per-change`](changelog-per-change.md) covers it.
+[`agent-index`](agent-index.md) covers which files agents read, and this convention keeps those files current.
 
-Nothing checks this. "The diff touched a documentation file" is blunt enough to be ignored within a week, and the exact
-question is narrower: every command a tool answers to appears in the surfaces the repository declares. That one is
-checkable against the tool's own help output.
+`checked_by` is empty: no tool checks this convention. Checking that a diff touched some documentation file would pass
+too many wrong changes. One possible check is that every command in a tool's help output appears in the pages the
+repository names.
