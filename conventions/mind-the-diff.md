@@ -89,6 +89,34 @@ acme store convert <file>
 ```
 ````
 
+Good, a notice. `acme status --json` is called as before and prints something else, so no check can tell a corrected
+script from one that still expects the old shape. The entry lists the callers and says what each has to handle:
+
+````markdown
+## status-json-state-object
+
+`acme status --json` prints `state` as an object, `{"name": "ready", "since": "<time>"}`. Before, `state` was the string
+`"ready"`.
+
+### Where
+
+Scripts, CI steps and dashboards that read the output of `acme status --json`. A committed script is read by every
+contributor and every CI job.
+
+### Detect
+
+```shell
+grep -rnE 'acme[[:space:]]+status[^|;&]*--json' .
+```
+
+A hit is a call that reads the JSON output. It stays a hit after the caller is corrected.
+
+### Review
+
+A caller that reads `.state` as a string, such as `jq -r .state`, now gets the object. A correct caller reads
+`.state.name`.
+````
+
 Bad, the footer and nothing else. The sentence is true, and no reader learns which of their repositories hold the key:
 
 ```
@@ -123,6 +151,11 @@ that explains the failure and makes that entry's change. A refusal that names it
 An upgrade file is a set of instructions that an agent runs on somebody's machine. The agent takes the project's
 repository from a record that names it, reads the file from a published release, runs Detect before any change, and
 changes only the places that Where names.
+
+A notice is for the break that an entry cannot describe: the call is written as before, and its output, its exit code or
+its effect changed. The reader lists the callers and what to look at in each, and changes one only when the person asks.
+It reports the same callers on its next run, because nothing records that somebody reviewed them. A break that has a
+check which goes quiet after the change is an ordinary entry, never a notice.
 
 A setting is a place like any other. An entry about a key in a settings file, such as `.toolfile`, names the key and
 says what each affected value does from this release on. An agent then reasons from the value it finds, and the settings

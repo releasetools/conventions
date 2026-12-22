@@ -2,6 +2,13 @@
 
 Dated entries, newest first.
 
+## 2026-12-22
+
+- `mind-the-diff`: an upgrade file can hold a notice, an entry for a break that changes what the software gives back
+  while a call to it is written as before. A notice carries `Where`, `Detect` and `Review`, with no `Change` and no
+  `Verify`. A reader shows each place found as a place to review, alters one only when the person asks, and reports the
+  same places on its next run.
+
 ## 2026-12-20
 
 - `mind-the-diff`: a release that carries a breaking change ships `.releasetools/mind-the-diff/<version>.md`. Each entry
