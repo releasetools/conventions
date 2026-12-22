@@ -5,8 +5,9 @@
   "license": "CC-BY-4.0",
   "type": "module",
   "scripts": {
-    "lint": "prettier --check . && npm run check-links",
+    "lint": "prettier --check . && npm test && npm run check-links",
     "format": "prettier --write .",
+    "test": "node --test",
     "check-links": "node scripts/check-links.mjs"
   },
   "devDependencies": {
