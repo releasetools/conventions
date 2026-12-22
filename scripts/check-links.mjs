@@ -4,10 +4,10 @@
  *
  * Inline links, written [text](target), and reference-style links, written
  * [text][label] with a [label]: target line. A label that nothing defines is
- * broken. A target carrying a fragment has that fragment checked against the
- * headings of the file it names. External URLs are not fetched, a lone [label]
- * is read as plain text, and a link inside code is an example rather than a
- * link.
+ * broken, and so is a lone [label]: write \[label] for brackets that are not a
+ * link. A target carrying a fragment has that fragment checked against the
+ * headings of the file it names. A link inside code is an example rather than
+ * a link. External URLs are left to check-external-links.mjs.
  *
  *   node scripts/check-links.mjs
  */
@@ -19,8 +19,11 @@ const SKIP = new Set(['node_modules', '.git']);
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 const DEFINITION = /^[ \t>]*\[([^\]^][^\]]*)\]:[ \t]*\n?[ \t]*<?([^\s>]+)/gm;
 const REFERENCE = /\[([^\]]*)\]\[([^\]]*)\]/g;
-const CODE_SPAN = /`(?:[^`\n]|\n(?!\s*\n))+`/g;
-const FENCE = /^\s*(```|~~~)/;
+// Not a [ ] task box, a [^1] footnote or a [!NOTE] alert.
+const LONE = /(?<![\]\\])\[(?![ xX]\]|[\^!])([^[\]]+)\](?![[(])/g;
+const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/;
+export const CODE_SPAN = /`(?:[^`\n]|\n(?!\s*\n))+`/g;
+const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
 
 function main(root) {
   const broken = [];
@@ -34,7 +37,7 @@ function main(root) {
   return broken.length === 0 ? 0 : 1;
 }
 
-function* markdown(dir) {
+export function* markdown(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(entry.name)) {
       continue;
@@ -49,7 +52,7 @@ function* markdown(dir) {
 }
 
 function check(file) {
-  const text = prose(fs.readFileSync(file, 'utf8'));
+  const text = prose(fs.readFileSync(file, 'utf8')).replace(FRONT_MATTER, blank);
   const definitions = [...text.matchAll(DEFINITION)];
   const labels = new Set(definitions.map(([, label]) => normal(label)));
   const broken = [];
@@ -69,20 +72,33 @@ function check(file) {
     const label = match[2] || match[1];
     report(match, `[${label}]`, labels.has(normal(label)) ? null : 'is not defined');
   }
+  for (const match of text.replace(DEFINITION, blank).matchAll(LONE)) {
+    report(match, `[${match[1]}]`, labels.has(normal(match[1])) ? null : 'is not defined');
+  }
   return broken;
 }
 
+/** Spaces in place of the text, so what follows keeps its line. */
+export function blank(text) {
+  return text.replace(/[^\n]/g, ' ');
+}
+
 /** The text with its code emptied of links, on the same lines. */
-function prose(text) {
-  let fenced = false;
+export function prose(text) {
+  let open = null;
   return text
     .split('\n')
     .map((line) => {
-      if (FENCE.test(line)) {
-        fenced = !fenced;
+      const [, marks, info] = line.match(FENCE) ?? [];
+      if (open) {
+        // A shorter fence, or one naming a language, is part of the example.
+        if (marks?.startsWith(open) && !info.trim()) {
+          open = null;
+        }
         return '';
       }
-      return fenced ? '' : line;
+      open = marks ?? null;
+      return open ? '' : line;
     })
     .join('\n')
     .replace(CODE_SPAN, (span) => span.replace(/[[\]]/g, ' '));
@@ -125,4 +141,6 @@ function anchors(file) {
     );
 }
 
-process.exit(main(process.cwd()));
+if (import.meta.main) {
+  process.exit(main(process.cwd()));
+}

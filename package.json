@@ -8,7 +8,8 @@
     "lint": "prettier --check . && npm test && npm run check-links",
     "format": "prettier --write .",
     "test": "node --test",
-    "check-links": "node scripts/check-links.mjs"
+    "check-links": "node scripts/check-links.mjs",
+    "check-external-links": "node scripts/check-external-links.mjs"
   },
   "devDependencies": {
     "prettier": "3.9.8"
