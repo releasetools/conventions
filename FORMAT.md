@@ -63,7 +63,9 @@ Under a squash merge the pull request title becomes the subject, so the subject 
 
 An **upgrade file** tells a person, or the agent working for them, how to take what they own from the release before to
 this one. An **entry** is the part of an upgrade file that covers one breaking change. A **place** is one thing an entry
-can touch: a file on a machine, a file in a repository, a CI configuration, a key in a settings file.
+can touch: a file on a machine, a file in a repository, a CI configuration, a key in a settings file. A **notice** is an
+entry for a break that changes what the software gives back, such as its output or an exit code, while a call to it is
+written as before.
 
 Publishing them:
 
@@ -102,6 +104,12 @@ The file:
     | `Change` | What to do to an affected place. A step that has one right result MUST be a command.       |
     | `Verify` | A check that passes only when the change to a place is complete.                           |
 
+    A notice MUST carry `Where`, `Detect` and `Review` instead, in this order, and no other section. A caller that was
+    corrected for such a break is written like one that was not, so no check can meet rule 13. `Review` says what to
+    look at in each place that `Detect` finds, and what a correct caller does there. It quotes what the software gave
+    back before the release and what it gives back from the release on. An entry MUST NOT be a notice where a `Detect`
+    that meets rule 13 can be written.
+
 13. Where `Change` alters a place, `Detect` MUST find nothing there afterwards. An upgrade file applied twice changes
     nothing the second time.
 14. A command MUST name the release that runs it, when that release is not the one the file belongs to.
@@ -137,23 +145,28 @@ project. It **checks** before the person takes a newer release, to report what t
 22. It MUST read the prose under the title of each selected file. It MUST run the `Detect` of every selected entry over
     the places that the entry's `Where` names, before it changes anything. A `Detect` that needs a release the person
     does not have MUST be reported as not run, and a check MUST NOT install a release to run one. It MUST then show the
-    person what it found, and what `Change` does to each place found.
+    person what it found, and what `Change` does to each place found. For a notice it shows what `Review` says, and
+    calls each place found a place to review, since `Detect` cannot tell whether the place is affected.
 23. A check ends there: it MUST NOT run a `Change`. When it heals, it MUST NOT run a `Change` on a place that `Detect`
-    did not find, and MUST NOT change anything that `Where` does not name.
+    did not find, and MUST NOT change anything that `Where` does not name. A notice has no `Change`: it MUST NOT alter a
+    place that a notice found until the person has seen that place and asked for the alteration.
 24. It MUST stop for the person's answer on each item under `Ask first`. With no lower version, it MUST also wait for
     the person to confirm what it showed before the first `Change`, since an old entry can find a place that a later
     release introduced.
 25. It MUST run `Verify` after each `Change`. When `Verify` fails it MUST stop and report the failure.
 26. It MUST end with a report of what it changed, what `Detect` found that it left alone, what it could not check, and
-    what waits for a person. It MUST NOT report that nothing breaks for a project with no upgrade files, or for releases
-    older than the project's oldest upgrade file: neither says anything about its breaking changes.
+    what waits for a person. The places a notice found wait for a person on every run that selects the notice, since
+    nothing records that somebody reviewed one, and the report MUST say so. It MUST NOT report that nothing breaks for a
+    project with no upgrade files, or for releases older than the project's oldest upgrade file: neither says anything
+    about its breaking changes.
 
 Refusing what a break replaced. These rules bind a project that follows
 [`breaking-refuses-old`](conventions/breaking-refuses-old.md):
 
 27. From the release an entry belongs to, the software MUST refuse the input that the entry replaced, such as a format
     or a name. It MUST NOT accept that input under an alias, and MUST NOT convert it as a side effect of another
-    command.
+    command. A notice replaces no input, so this rule and rule 28 do not bind it; rule 31 is how such a project avoids
+    needing one.
 28. The refusal MUST name the entry's id and its upgrade file, which makes rule 8 a requirement for such a project.
 29. A conversion command that an entry names MAY read the replaced format. The entry names one exact release that
     carries the command, and no later release is required to carry it.
