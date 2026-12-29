@@ -2,6 +2,13 @@
 
 Dated entries, newest first.
 
+## 2026-12-29
+
+- `allow_no_changes`, under `release:` in `.releasetools.yaml`, says whether a release may hold no change since the
+  previous one. Absent or `true`, a release tool warns and goes on. Under `false`, it refuses.
+- A tool that writes a note or cuts a release may go on without a `.releasetools.yaml`. It takes the repository's root
+  as the one project and asks for what it cannot read. FORMAT told every tool to stop. A check still does.
+
 ## 2026-12-22
 
 - The [markdown guide](guides/docs-style.md) asks for relative links to every file in the same repository. It asked for

@@ -352,8 +352,11 @@ case-sensitive: false
 15. A file keeping its version in XML or in code is none of those kinds. `pom.xml`, a `.csproj` and a `.gemspec` MUST
     NOT be read, since reading them means an XML parser or an interpreter in every tool. A project of that shape
     declares a `VERSION` file its build reads, which is a file holding the version and nothing else.
-16. A tool that needs this file and does not find one MUST say so and stop, rather than assume a project. A guess is
-    reported on as though somebody asked for it.
+16. A tool that needs this file and does not find one MUST say so. A check MUST stop there, because a guess is reported
+    on as though somebody asked for it. A tool that somebody runs to write a note or cut a release MAY go on with the
+    repository's root as its one project. It MUST ask for whatever else it would have read and has no default here, and
+    SHOULD offer to write the answers to this file. Where nobody can answer, it MUST leave out the step that needs the
+    answer and say so.
 
 And how a release is cut:
 
@@ -366,6 +369,7 @@ release:
   trigger: tag
   registry: https://registry.example/<name>/{version}
   release_tag_by: user
+  allow_no_changes: true
 ```
 
 17. `branch` is the branch a release is cut from. Absent, it is the repository's default branch.
@@ -404,6 +408,10 @@ release:
 29. A tag created with a workflow's own `GITHUB_TOKEN` starts no workflow. Under `dispatch`, whatever a tag push would
     have started after publication runs inside `publish` instead. Where both triggers are listed, `publish` MUST create
     the tag with that token, so the tag it creates does not start `publish` a second time.
+30. `allow_no_changes` says whether a release may hold no change to its project since the project's previous release.
+    Absent, it is `true`: a tool cutting such a release MUST warn that nothing changed, MUST name this key as the way to
+    prevent it, and MUST NOT wait for an answer. Under `false`, the tool MUST refuse. Neither applies to a first
+    release.
 
 ## Tag templates
 
